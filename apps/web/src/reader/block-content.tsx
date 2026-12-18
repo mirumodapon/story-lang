@@ -80,6 +80,8 @@ export function BlockContent({
         );
       case "rule":
         return <hr key={key} className="mx-auto my-10 w-16 border-base-content/20" />;
+      case "pageBreak":
+        return null;
     }
   });
 }
