@@ -8,8 +8,8 @@ export const PWA_OPTIONS: Partial<VitePWAOptions> = {
   srcDir: "src",
   filename: "sw.ts",
   manifest: {
-    name: "故事混讀",
-    short_name: "故事混讀",
+    name: "StoryLang",
+    short_name: "StoryLang",
     description: "用夾著外語單字的故事書學語言。",
     lang: "zh-Hant-TW",
     display: "standalone",
