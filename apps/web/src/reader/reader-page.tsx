@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 
 import { t } from "../i18n/messages";
+import { READING_BLOCKS_ATTRIBUTE } from "../session/page-scroll";
 import { effectiveVocabulary } from "../settings/effective-vocabulary";
 import { withProgress } from "../settings/settings-actions";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
@@ -64,7 +65,6 @@ function StoryReader({
   useEffect(() => {
     if (progressValue === undefined) return;
     store.update(withProgress(story.id, progressValue, chapterCount));
-    window.scrollTo({ top: 0 });
   }, [store, story.id, progressValue, chapterCount]);
 
   if (state.status === "loading") return <StatusMessage>{t("reader.loading")}</StatusMessage>;
@@ -134,7 +134,7 @@ function StoryReader({
               <h1 className="mb-10 text-[1.95rem] leading-tight font-semibold">
                 {chapterTitle(document.chapters, location.index, config.title)}
               </h1>
-              <div className="space-y-[1em]">
+              <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>
                 <BlockContent blocks={chapter.blocks} targetLanguage={config.targetLanguage} />
               </div>
               <ChapterPager storyId={story.id} index={location.index} chapterCount={chapterCount} />

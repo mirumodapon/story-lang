@@ -8,6 +8,9 @@ import { RouterProvider } from "react-router/dom";
 
 import { UpdatePrompt } from "./pwa/update-prompt";
 import { createAppRouter } from "./router";
+import { isStandaloneDisplay, restoredLaunchPath } from "./session/launch-path";
+import { SessionProvider } from "./session/session-context";
+import { loadSession } from "./session/session-state";
 import { SettingsProvider } from "./settings/settings-context";
 import { createSettingsStore } from "./settings/settings-store";
 import { createBundledCatalog } from "./stories/bundled-catalog";
@@ -27,13 +30,25 @@ const library = createStoryLibrary(
   browserObjectUrls,
 );
 void library.load();
+const session = loadSession(window.localStorage);
+const launchPath = restoredLaunchPath(
+  {
+    basename: import.meta.env.BASE_URL,
+    currentPath: window.location.pathname,
+    isStandalone: isStandaloneDisplay(),
+  },
+  session?.path,
+);
+if (launchPath !== undefined) window.history.replaceState(null, "", launchPath);
 const router = createAppRouter(import.meta.env.BASE_URL);
 
 createRoot(root).render(
   <StrictMode>
     <SettingsProvider store={settingsStore}>
       <StoryLibraryProvider library={library}>
-        <RouterProvider router={router} />
+        <SessionProvider options={{ storage: window.localStorage, restored: session }}>
+          <RouterProvider router={router} />
+        </SessionProvider>
         <UpdatePrompt />
       </StoryLibraryProvider>
     </SettingsProvider>
