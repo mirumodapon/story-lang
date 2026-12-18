@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="ayu-light" data-color-by-pos="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="用夾著外語單字的故事書學語言。" />
+    <title>故事混讀</title>
+    <script>
+      (() => {
+        let theme = "system";
+        let colorByPos = true;
+        try {
+          const saved = JSON.parse(localStorage.getItem("ai-story:settings") ?? "{}");
+          if (typeof saved.theme === "string") theme = saved.theme;
+          if (typeof saved.colorByPartOfSpeech === "boolean")
+            colorByPos = saved.colorByPartOfSpeech;
+        } catch {}
+        if (theme === "system") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "ayu-mirage" : "ayu-light";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.colorByPos = String(colorByPos);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
