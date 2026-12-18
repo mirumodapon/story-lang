@@ -12,6 +12,9 @@
     },
     {
       "path": "./packages/story-parser"
+    },
+    {
+      "path": "./apps/web/tsconfig.node.json"
     }
   ]
 }
