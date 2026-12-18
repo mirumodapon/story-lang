@@ -104,6 +104,7 @@ describe("reading a story", () => {
     expect(store.getSnapshot().progress["little-fox"]).toEqual({
       chapterIndex: 2,
       chapterCount: 2,
+      percent: 100,
     });
   });
 
@@ -167,6 +168,7 @@ describe("reading a story", () => {
     expect(store.getSnapshot().progress["little-fox"]).toEqual({
       chapterIndex: 0,
       chapterCount: 2,
+      percent: 0,
       position: { blockIndex: 0, offsetPx: -40 },
     });
   });

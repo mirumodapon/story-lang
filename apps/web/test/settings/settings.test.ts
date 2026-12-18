@@ -14,9 +14,20 @@ describe("readSettings", () => {
       colorByPartOfSpeech: false,
       readingMode: "scroll",
       vocabularyOverrides: { fox: { moon: false } },
+      archived: ["owl", 3, "", "owl", "fox"],
       progress: {
-        fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
-        owl: { chapterIndex: 0, chapterCount: 3, position: { blockIndex: -1, offsetPx: 0 } },
+        fox: {
+          chapterIndex: 2,
+          chapterCount: 3,
+          position: { blockIndex: 4, offsetPx: -20 },
+          percent: 81,
+        },
+        owl: {
+          chapterIndex: 0,
+          chapterCount: 3,
+          position: { blockIndex: -1, offsetPx: 0 },
+          percent: 140,
+        },
         past: { chapterIndex: 5, chapterCount: 3 },
         bad: { chapterIndex: -1, chapterCount: 3 },
       },
@@ -28,8 +39,14 @@ describe("readSettings", () => {
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
       readingMode: "scroll",
+      archived: ["owl", "fox"],
       progress: {
-        fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
+        fox: {
+          chapterIndex: 2,
+          chapterCount: 3,
+          position: { blockIndex: 4, offsetPx: -20 },
+          percent: 81,
+        },
         owl: { chapterIndex: 0, chapterCount: 3 },
       },
     });

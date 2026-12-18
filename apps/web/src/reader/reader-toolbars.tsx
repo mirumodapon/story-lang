@@ -25,7 +25,14 @@ export function ReaderTopBar({
         <Link to="/" className={ICON_BUTTON} aria-label={t("nav.back")}>
           <IconChevronLeft className="size-6" stroke={1.75} aria-hidden="true" />
         </Link>
+        <span className="w-10" aria-hidden="true" />
         <p className="min-w-0 flex-1 truncate text-center font-serif">{title}</p>
+        <span
+          className="w-10 text-end text-xs text-base-content/60 tabular-nums"
+          aria-hidden="true"
+        >
+          {Math.round(progress * 100)}%
+        </span>
         <button
           type="button"
           className={ICON_BUTTON}
