@@ -35,6 +35,7 @@ const DEMO_ENTRY: VocabularyEntry = {
   partOfSpeech: "noun",
   meaning: t("library.demoMeaning"),
   examples: [{ text: t("library.demoExample"), translation: t("library.demoExampleTranslation") }],
+  otherSenses: [],
   caseSensitive: false,
   enabled: true,
 };

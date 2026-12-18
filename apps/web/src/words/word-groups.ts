@@ -1,9 +1,17 @@
 import type { VocabularyUsage } from "@ai-story/replacer";
-import { PARTS_OF_SPEECH, type PartOfSpeech, type VocabularyEntry } from "@ai-story/story-schema";
+import {
+  PARTS_OF_SPEECH,
+  type PartOfSpeech,
+  type VocabularyEntry,
+  type VocabularySense,
+} from "@ai-story/story-schema";
+
+import { otherSensesOf } from "./other-senses";
 
 export interface WordListItem {
   readonly entry: VocabularyEntry;
   readonly usage: VocabularyUsage;
+  readonly otherSenses: readonly VocabularySense[];
 }
 
 export interface WordGroup {
@@ -22,7 +30,9 @@ export function groupWords(
   const items = usages
     .flatMap((usage) => {
       const entry = entriesById.get(usage.entryId);
-      return entry === undefined ? [] : [{ entry, usage }];
+      return entry === undefined
+        ? []
+        : [{ entry, usage, otherSenses: otherSensesOf(entry, entries) }];
     })
     .toSorted((a, b) => collator.compare(a.entry.target, b.entry.target));
   return PARTS_OF_SPEECH.map((partOfSpeech) => ({

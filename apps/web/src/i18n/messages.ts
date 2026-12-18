@@ -68,6 +68,7 @@ export const MESSAGES = {
   "end.library": "回到書櫃",
   "reader.backToLibrary": "回到書櫃",
   "reader.progress": "第 {current} 章，共 {total} 章",
+  "word.otherSenses": "其他意思",
   "word.original": "原文",
   "word.examples": "例句",
   "word.note": "補充",

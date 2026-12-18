@@ -47,6 +47,7 @@ describe("validateStoryConfig", () => {
             partOfSpeech: "noun",
             meaning: "月亮",
             examples: [],
+            otherSenses: [],
             caseSensitive: false,
             enabled: true,
           },
@@ -125,6 +126,37 @@ describe("validateStoryConfig", () => {
     expect(result.errors).toEqual([
       { path: "targetLanguage", code: "invalid-value" },
       { path: "vocabulary[0].partOfSpeech", code: "invalid-value" },
+    ]);
+  });
+
+  it("reads other senses of the same word", () => {
+    const sense = {
+      partOfSpeech: "adjective",
+      meaning: "輕的",
+      examples: [{ text: "The bag is light.", translation: "包包很輕。" }],
+    };
+    const input = validConfig({ vocabulary: [validEntry({ otherSenses: [sense] })] });
+
+    const result = validateStoryConfig(input);
+
+    expect(result.ok && result.config.vocabulary[0]?.otherSenses).toEqual([sense]);
+  });
+
+  it("rejects other senses without a valid part of speech or meaning", () => {
+    const input = validConfig({
+      vocabulary: [
+        validEntry({
+          otherSenses: [{ partOfSpeech: "thing", meaning: "x" }, { partOfSpeech: "verb" }, 3],
+        }),
+      ],
+    });
+
+    const result = validateStoryConfig(input);
+
+    expect(result.ok ? [] : result.errors).toEqual([
+      { path: "vocabulary[0].otherSenses[0].partOfSpeech", code: "invalid-value" },
+      { path: "vocabulary[0].otherSenses[1].meaning", code: "missing" },
+      { path: "vocabulary[0].otherSenses[2]", code: "not-object" },
     ]);
   });
 

@@ -12,6 +12,7 @@ export function vocabularyEntry(
     partOfSpeech: "noun",
     meaning: overrides.id,
     examples: [],
+    otherSenses: [],
     caseSensitive: false,
     enabled: true,
     ...overrides,

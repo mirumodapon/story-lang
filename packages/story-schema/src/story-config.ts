@@ -5,6 +5,13 @@ export interface VocabularyExample {
   readonly translation?: string;
 }
 
+/** Another part of speech or meaning of the same target word, beyond the one used in the story. */
+export interface VocabularySense {
+  readonly partOfSpeech: PartOfSpeech;
+  readonly meaning: string;
+  readonly examples: readonly VocabularyExample[];
+}
+
 export interface VocabularyEntry {
   readonly id: string;
   readonly match: readonly string[];
@@ -14,6 +21,8 @@ export interface VocabularyEntry {
   readonly reading?: string;
   readonly examples: readonly VocabularyExample[];
   readonly note?: string;
+  /** Senses besides the one the original text means; shown below it. */
+  readonly otherSenses: readonly VocabularySense[];
   readonly caseSensitive: boolean;
   readonly enabled: boolean;
 }
