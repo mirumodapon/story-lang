@@ -104,7 +104,8 @@ describe("reading a story", () => {
     const section = wordList.closest("section");
     expect(section?.textContent).toContain("這本故事裡出現了 1 個單字。");
     expect(section?.textContent).toContain("月亮的意思");
-    expect(section?.textContent).toContain("2 次");
+    expect(section?.textContent).not.toContain("2 次");
+    expect(section?.textContent).not.toContain("第一次出現");
     expect(section?.textContent).toContain("名詞前常加 the。");
     expect(store.getSnapshot().progress["little-fox"]).toEqual({
       chapterIndex: 2,
