@@ -1,16 +1,20 @@
 import { t } from "../i18n/messages";
 import { AppearanceSettings } from "./appearance-settings";
 import { BackupSettings } from "./backup-settings";
+import { browserAppUpdates, type AppUpdates } from "../pwa/app-updates";
 import { ImportedStoriesSettings } from "./imported-stories-settings";
+import { UpdateSettings } from "./update-settings";
 
 export interface SettingsPageProps {
   readonly confirm?: (message: string) => boolean;
   readonly now?: () => Date;
+  readonly updates?: AppUpdates;
 }
 
 export function SettingsPage({
   confirm = (message) => window.confirm(message),
   now = () => new Date(),
+  updates = browserAppUpdates(),
 }: SettingsPageProps) {
   return (
     <main className="mx-auto max-w-3xl px-6 pb-24">
@@ -18,6 +22,7 @@ export function SettingsPage({
       <AppearanceSettings />
       <ImportedStoriesSettings confirm={confirm} now={now} />
       <BackupSettings confirm={confirm} now={now} />
+      <UpdateSettings updates={updates} buildTime={import.meta.env.APP_BUILD_TIME} />
     </main>
   );
 }

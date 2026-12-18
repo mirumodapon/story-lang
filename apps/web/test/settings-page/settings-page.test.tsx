@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { AppUpdates, UpdateCheckResult } from "../../src/pwa/app-updates";
 import { createBackup } from "../../src/settings/backup";
 import { DEFAULT_SETTINGS } from "../../src/settings/settings";
 import { SettingsProvider } from "../../src/settings/settings-context";
@@ -23,7 +24,24 @@ const IMPORT_CONFIG = {
   vocabulary: [{ id: "neko", match: ["貓"], target: "猫", partOfSpeech: "noun", meaning: "貓" }],
 };
 
-async function renderSettings({ answer = true }: { answer?: boolean } = {}) {
+class FakeUpdates implements AppUpdates {
+  applied = 0;
+
+  constructor(private readonly results: UpdateCheckResult[]) {}
+
+  check(): Promise<UpdateCheckResult> {
+    return Promise.resolve(this.results.shift() ?? "latest");
+  }
+
+  apply(): void {
+    this.applied += 1;
+  }
+}
+
+async function renderSettings({
+  answer = true,
+  updates = new FakeUpdates([]),
+}: { answer?: boolean; updates?: AppUpdates } = {}) {
   installMatchMedia([]);
   const store = createSettingsStore(new MemoryStorage());
   const repository = new MemoryStoryRepository();
@@ -49,6 +67,7 @@ async function renderSettings({ answer = true }: { answer?: boolean } = {}) {
               return answer;
             }}
             now={() => new Date("2026-12-18T00:00:00Z")}
+            updates={updates}
           />
         </MemoryRouter>
       </StoryLibraryProvider>
@@ -165,5 +184,27 @@ describe("settings page", () => {
 
     await user.upload(screen.getByLabelText("從備份還原"), new File(["{}"], "other.json"));
     expect(await screen.findByText(/這不是有效的備份檔/)).toBeTruthy();
+  });
+
+  it("checks for a new version and offers to switch to it", async () => {
+    const updates = new FakeUpdates(["latest", "available"]);
+    const { user } = await renderSettings({ updates });
+    const section = within(screen.getByRole("region", { name: "更新" }));
+
+    await user.click(section.getByRole("button", { name: "檢查更新" }));
+    expect(await section.findByText("已經是最新版本。")).toBeTruthy();
+    expect(section.queryByRole("button", { name: "更新並重新載入" })).toBeNull();
+
+    await user.click(section.getByRole("button", { name: "檢查更新" }));
+    await user.click(await section.findByRole("button", { name: "更新並重新載入" }));
+    expect(updates.applied).toBe(1);
+  });
+
+  it("says when the check cannot reach the server", async () => {
+    const { user } = await renderSettings({ updates: new FakeUpdates(["offline"]) });
+
+    await user.click(screen.getByRole("button", { name: "檢查更新" }));
+
+    expect(await screen.findByText(/無法連線/)).toBeTruthy();
   });
 });

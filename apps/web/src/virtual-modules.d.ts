@@ -1,3 +1,8 @@
+interface ImportMetaEnv {
+  /** When this copy of the app was built, set by vite.config.ts. */
+  readonly APP_BUILD_TIME?: string;
+}
+
 declare module "virtual:bundled-stories" {
   import type { StoryConfig } from "@ai-story/story-schema";
 

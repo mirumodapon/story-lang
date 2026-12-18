@@ -10,8 +10,18 @@ import { PWA_OPTIONS } from "./vite/pwa-options";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
 
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function buildTime(): string {
+  const now = new Date();
+  return `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
 export default defineConfig({
   base: process.env["BASE_PATH"] ?? "/",
+  define: { "import.meta.env.APP_BUILD_TIME": JSON.stringify(buildTime()) },
   plugins: [
     react(),
     tailwindcss(),
