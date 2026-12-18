@@ -48,6 +48,7 @@ export const MESSAGES = {
   "word.examples": "例句",
   "word.note": "補充",
   "word.speak": "朗讀 {word}",
+  "word.speakExample": "朗讀例句：{sentence}",
   "word.close": "關閉",
   "words.title": "單字整理",
   "words.intro": "這本故事裡出現了 {count} 個單字。",
