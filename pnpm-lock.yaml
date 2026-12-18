@@ -219,6 +219,12 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5))
 
+  packages/replacer:
+    dependencies:
+      '@ai-story/story-schema':
+        specifier: workspace:*
+        version: link:../story-schema
+
   packages/story-schema: {}
 
 packages:

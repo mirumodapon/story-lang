@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": ".tsbuild",
+    "types": []
+  },
+  "include": ["src", "test"],
+  "references": [{ "path": "../story-schema" }]
+}
