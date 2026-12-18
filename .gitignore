@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.tsbuild/
+coverage/
+.env
+.env.*
+!.env.example
+
+/stories/*
+!/stories/.gitkeep
