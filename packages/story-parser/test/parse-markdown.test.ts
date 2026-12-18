@@ -60,4 +60,34 @@ describe("parseMarkdown", () => {
       { title: "", blocks: [{ type: "image", src: "x", alt: "" }] },
     ]);
   });
+
+  it("turns bare urls into links", () => {
+    const document = parseMarkdown("看 https://example.com 吧");
+
+    expect(document.chapters[0]?.blocks).toEqual([
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "看 " },
+          {
+            type: "link",
+            href: "https://example.com",
+            children: [{ type: "text", value: "https://example.com" }],
+          },
+          { type: "text", value: " 吧" },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps the text of table cells as paragraphs", () => {
+    const document = parseMarkdown("| 中文 | English |\n|---|---|\n| 月亮 | moon |");
+
+    const texts = document.chapters[0]?.blocks.map((block) =>
+      block.type === "paragraph" && block.children[0]?.type === "text"
+        ? block.children[0].value
+        : block.type,
+    );
+    expect(texts).toEqual(["中文", "English", "月亮", "moon"]);
+  });
 });

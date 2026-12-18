@@ -9,7 +9,7 @@
   "dependencies": {
     "@ai-story/story-schema": "workspace:*",
     "fflate": "catalog:",
-    "marked": "catalog:"
+    "markdown-it": "catalog:"
   },
   "devDependencies": {
     "happy-dom": "catalog:"
