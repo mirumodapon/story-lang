@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   withProgress,
+  withReadingPosition,
   withTheme,
   withVocabularyEnabled,
   withoutStory,
@@ -84,5 +85,23 @@ describe("story cleanup actions", () => {
 
     expect(store.getSnapshot().vocabularyOverrides).toEqual({});
     expect(store.getSnapshot().progress).toEqual({});
+  });
+
+  it("keeps the paragraph position only for the chapter being read", () => {
+    const store = createSettingsStore(new MemoryStorage());
+    store.update(withProgress("fox", 1, 3));
+
+    store.update(withReadingPosition("fox", 1, { blockIndex: 5, offsetPx: -30 }));
+    store.update(withReadingPosition("fox", 0, { blockIndex: 9, offsetPx: 0 }));
+
+    expect(store.getSnapshot().progress["fox"]).toEqual({
+      chapterIndex: 1,
+      chapterCount: 3,
+      position: { blockIndex: 5, offsetPx: -30 },
+    });
+
+    store.update(withProgress("fox", 2, 3));
+
+    expect(store.getSnapshot().progress["fox"]).toEqual({ chapterIndex: 2, chapterCount: 3 });
   });
 });

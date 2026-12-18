@@ -4,9 +4,16 @@ export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
 export type VocabularyOverrides = Readonly<Record<string, Readonly<Record<string, boolean>>>>;
 
+export interface ReadingPosition {
+  readonly blockIndex: number;
+  readonly offsetPx: number;
+}
+
 export interface ReadingProgress {
   readonly chapterIndex: number;
   readonly chapterCount: number;
+  /** Where the reader stopped inside `chapterIndex`. */
+  readonly position?: ReadingPosition;
 }
 
 export interface Settings {
@@ -49,6 +56,15 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
+function readPosition(value: unknown): ReadingPosition | undefined {
+  if (!isRecord(value)) return undefined;
+  const { blockIndex, offsetPx } = value;
+  if (!isCount(blockIndex) || typeof offsetPx !== "number" || !Number.isFinite(offsetPx)) {
+    return undefined;
+  }
+  return { blockIndex, offsetPx };
+}
+
 function readProgress(value: unknown): Record<string, ReadingProgress> {
   if (!isRecord(value)) return {};
   const progress: Record<string, ReadingProgress> = {};
@@ -56,7 +72,11 @@ function readProgress(value: unknown): Record<string, ReadingProgress> {
     if (!isRecord(entry)) continue;
     const { chapterIndex, chapterCount } = entry;
     if (isCount(chapterIndex) && isCount(chapterCount) && chapterIndex <= chapterCount) {
-      progress[storyId] = { chapterIndex, chapterCount };
+      const position = readPosition(entry["position"]);
+      progress[storyId] =
+        position === undefined
+          ? { chapterIndex, chapterCount }
+          : { chapterIndex, chapterCount, position };
     }
   }
   return progress;

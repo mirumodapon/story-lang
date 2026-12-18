@@ -1,4 +1,4 @@
-import type { Settings, ThemePreference } from "./settings";
+import type { ReadingPosition, Settings, ThemePreference } from "./settings";
 
 export function withTheme(theme: ThemePreference) {
   return (settings: Settings): Settings => ({ ...settings, theme });
@@ -17,6 +17,27 @@ export function withProgress(storyId: string, chapterIndex: number, chapterCount
     return {
       ...settings,
       progress: { ...settings.progress, [storyId]: { chapterIndex, chapterCount } },
+    };
+  };
+}
+
+export function withReadingPosition(
+  storyId: string,
+  chapterIndex: number,
+  position: ReadingPosition,
+) {
+  return (settings: Settings): Settings => {
+    const current = settings.progress[storyId];
+    if (current?.chapterIndex !== chapterIndex) return settings;
+    if (
+      current.position?.blockIndex === position.blockIndex &&
+      current.position.offsetPx === position.offsetPx
+    ) {
+      return settings;
+    }
+    return {
+      ...settings,
+      progress: { ...settings.progress, [storyId]: { ...current, position } },
     };
   };
 }
