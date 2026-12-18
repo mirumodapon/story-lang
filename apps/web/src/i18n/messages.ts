@@ -1,7 +1,7 @@
 import type { PartOfSpeech } from "@ai-story/story-schema";
 
 export const MESSAGES = {
-  appName: "故事混讀",
+  appName: "StoryLang",
   "nav.library": "書櫃",
   "nav.settings": "設定",
   "nav.contents": "目錄",
