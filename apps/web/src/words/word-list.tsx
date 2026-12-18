@@ -1,9 +1,8 @@
-import type { Chapter, VocabularyInline } from "@ai-story/story-schema";
+import type { VocabularyInline } from "@ai-story/story-schema";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { PART_OF_SPEECH_LABELS, t } from "../i18n/messages";
-import { chapterTitle } from "../reader/chapter-title";
 import { readerPath } from "../reader/reader-location";
 import { useWordDetails } from "../reader/word-details-context";
 import type { WordGroup, WordListItem } from "./word-groups";
@@ -11,23 +10,17 @@ import type { WordGroup, WordListItem } from "./word-groups";
 export interface WordListProps {
   readonly storyId: string;
   readonly groups: readonly WordGroup[];
-  readonly chapters: readonly Chapter[];
-  readonly storyTitle: string;
   readonly notes: readonly string[];
   readonly targetLanguage: string;
 }
 
 function WordRow({
   item,
-  chapters,
-  storyTitle,
   targetLanguage,
   isMeaningHidden,
   onReveal,
 }: {
   readonly item: WordListItem;
-  readonly chapters: readonly Chapter[];
-  readonly storyTitle: string;
   readonly targetLanguage: string;
   readonly isMeaningHidden: boolean;
   readonly onReveal: () => void;
@@ -83,23 +76,14 @@ function WordRow({
           </>
         )}
         <p className="mt-1 text-sm text-base-content/70">
-          {t("word.original")}：{usage.originals.join("、")}　
-          {t("words.occurrences", { count: usage.count })}
-          {`　${t("words.firstSeen", { chapter: chapterTitle(chapters, usage.firstChapterIndex, storyTitle) })}`}
+          {t("word.original")}：{usage.originals.join("、")}
         </p>
       </div>
     </li>
   );
 }
 
-export function WordList({
-  storyId,
-  groups,
-  chapters,
-  storyTitle,
-  notes,
-  targetLanguage,
-}: WordListProps) {
+export function WordList({ storyId, groups, notes, targetLanguage }: WordListProps) {
   const [isHidingMeanings, setIsHidingMeanings] = useState(false);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
@@ -149,8 +133,6 @@ export function WordList({
                   <WordRow
                     key={item.entry.id}
                     item={item}
-                    chapters={chapters}
-                    storyTitle={storyTitle}
                     targetLanguage={targetLanguage}
                     isMeaningHidden={isHidingMeanings && !revealed.has(item.entry.id)}
                     onReveal={() => setRevealed((current) => new Set(current).add(item.entry.id))}

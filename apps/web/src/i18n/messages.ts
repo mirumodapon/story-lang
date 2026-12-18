@@ -80,8 +80,6 @@ export const MESSAGES = {
   "words.none": "這本故事目前沒有被抽換的單字。",
   "words.hideMeanings": "遮住意思",
   "words.reveal": "顯示意思",
-  "words.occurrences": "{count} 次",
-  "words.firstSeen": "第一次出現在：{chapter}",
   "words.notes": "學習筆記",
   "words.restart": "從頭再讀一次",
   "settings.title": "設定",

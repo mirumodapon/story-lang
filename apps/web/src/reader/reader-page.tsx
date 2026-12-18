@@ -216,8 +216,6 @@ function StoryReader({
                     collectVocabularyUsage(document),
                     config.targetLanguage,
                   )}
-                  chapters={document.chapters}
-                  storyTitle={config.title}
                   notes={config.notes}
                   targetLanguage={config.targetLanguage}
                 />
