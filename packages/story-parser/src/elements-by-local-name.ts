@@ -2,7 +2,7 @@
 // browsers, and happy-dom returns nothing from getElementsByTagNameNS("*", ...).
 export function elementsByLocalName(root: Document | Element, localName: string): Element[] {
   const matches: Element[] = [];
-  const pending: Element[] = Array.from(root.children).reverse();
+  const pending: Element[] = Array.from(root.children).toReversed();
   while (pending.length > 0) {
     const element = pending.pop();
     if (element === undefined) break;
