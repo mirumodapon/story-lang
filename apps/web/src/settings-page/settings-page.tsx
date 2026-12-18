@@ -14,7 +14,7 @@ export function SettingsPage({
 }: SettingsPageProps) {
   return (
     <main className="mx-auto max-w-3xl px-6 pb-24">
-      <h1 className="mt-8 mb-10 font-serif text-[2.44rem] leading-tight">{t("settings.title")}</h1>
+      <h1 className="mt-8 mb-10 font-serif text-display leading-tight">{t("settings.title")}</h1>
       <AppearanceSettings />
       <ImportedStoriesSettings confirm={confirm} now={now} />
       <BackupSettings confirm={confirm} now={now} />
