@@ -23,9 +23,11 @@ class FakeObjectUrls implements ObjectUrls {
   }
 }
 
+function page(body: string): string {
+  return `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body>${body}</body></html>`;
+}
+
 function epubWithImage(): Uint8Array {
-  const page = (body: string) =>
-    `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body>${body}</body></html>`;
   return zipSync({
     mimetype: strToU8("application/epub+zip"),
     "META-INF/container.xml": strToU8(
