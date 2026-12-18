@@ -214,6 +214,10 @@
     cursor: help;
     transition: background-color 120ms ease-out;
   }
+  .vocabulary-token[data-original] {
+    border-bottom-style: dashed;
+    background: transparent;
+  }
 
   .vocabulary-token:hover,
   .vocabulary-token[aria-expanded="true"] {

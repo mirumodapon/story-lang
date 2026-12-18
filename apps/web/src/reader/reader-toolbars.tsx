@@ -1,4 +1,10 @@
-import { IconChevronLeft, IconChevronRight, IconFlag, IconList } from "@tabler/icons-react";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconFlag,
+  IconLanguage,
+  IconList,
+} from "@tabler/icons-react";
 import { Link } from "react-router";
 
 import { t } from "../i18n/messages";
@@ -16,12 +22,16 @@ export function ReaderTopBar({
   progress,
   progressLabel,
   isVisible,
+  showOriginal,
+  onToggleOriginal,
   onOpenContents,
 }: {
   readonly title: string;
   readonly progress: number;
   readonly progressLabel: string;
   readonly isVisible: boolean;
+  readonly showOriginal: boolean;
+  readonly onToggleOriginal: () => void;
   readonly onOpenContents: () => void;
 }) {
   return (
@@ -30,7 +40,7 @@ export function ReaderTopBar({
         <Link to="/" className={ICON_BUTTON} aria-label={t("nav.back")}>
           <IconChevronLeft className="size-6" stroke={1.75} aria-hidden="true" />
         </Link>
-        <span className="w-10" aria-hidden="true" />
+        <span className="w-[5.25rem]" aria-hidden="true" />
         <p className="min-w-0 flex-1 truncate text-center font-serif">{title}</p>
         <span
           className="w-10 text-end text-xs text-base-content/60 tabular-nums"
@@ -38,6 +48,16 @@ export function ReaderTopBar({
         >
           {Math.round(progress * 100)}%
         </span>
+        <button
+          type="button"
+          className={`${ICON_BUTTON} ${showOriginal ? "text-primary" : ""}`}
+          aria-label={t("reader.showOriginal")}
+          aria-pressed={showOriginal}
+          title={t("reader.showOriginal")}
+          onClick={onToggleOriginal}
+        >
+          <IconLanguage className="size-6" stroke={1.75} aria-hidden="true" />
+        </button>
         <button
           type="button"
           className={ICON_BUTTON}

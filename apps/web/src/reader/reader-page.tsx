@@ -12,6 +12,7 @@ import {
 } from "../settings/settings-actions";
 import { chapterBlockCounts, readingPercent } from "./reading-percent";
 import { EndPage } from "./end-page";
+import { ShowOriginalContext } from "./show-original-context";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { useStoryCatalog } from "../stories/story-catalog-context";
 import type { StoryEntry } from "../stories/story-entry";
@@ -57,6 +58,7 @@ function StoryReader({
   const settings = useSettings();
   const store = useSettingsStore();
   const [isContentsOpen, setIsContentsOpen] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
   const { config } = story;
 
   const entries = config.vocabulary;
@@ -170,70 +172,74 @@ function StoryReader({
         progress={progress}
         progressLabel={progressLabel}
         isVisible={chrome.isVisible}
+        showOriginal={showOriginal}
+        onToggleOriginal={() => setShowOriginal((value) => !value)}
         onOpenContents={() => setIsContentsOpen(true)}
       />
 
-      {isPaged && chapter !== undefined && location.kind === "chapter" ? (
-        <main>
-          <PagedChapter
-            key={location.index}
-            title={chapterTitle(document.chapters, location.index, config.title)}
-            blocks={chapter.blocks}
-            sourceLanguage={config.sourceLanguage}
-            targetLanguage={config.targetLanguage}
-            initialPosition={
-              savedProgress?.chapterIndex === location.index ? savedProgress.position : undefined
-            }
-            startAtEnd={startAtEnd}
-            canHover={chrome.canHover}
-            onTurn={chrome.hide}
-            onToggleChrome={chrome.toggle}
-            onLeave={onLeave}
-            onPositionChange={onPositionChange}
-            onPageInfo={onPageInfo}
-          />
-        </main>
-      ) : (
-        /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only shortcut; every toolbar action is also reachable by keyboard */
-        <main className="px-6 pt-26 pb-32 sm:pt-30" onClick={chrome.onContentClick}>
-          <div className="mx-auto story-prose">
-            {location.kind === "end" ? (
-              <EndPage
-                storyId={story.id}
-                title={config.title}
-                wordCount={collectVocabularyUsage(document).length}
-              />
-            ) : chapter === undefined || location.kind !== "chapter" ? (
-              <WordList
-                storyId={story.id}
-                groups={groupWords(
-                  entries,
-                  collectVocabularyUsage(document),
-                  config.targetLanguage,
-                )}
-                chapters={document.chapters}
-                storyTitle={config.title}
-                notes={config.notes}
-                targetLanguage={config.targetLanguage}
-              />
-            ) : (
-              <article lang={config.sourceLanguage}>
-                <h1 className="mb-10 text-title leading-tight font-semibold">
-                  {chapterTitle(document.chapters, location.index, config.title)}
-                </h1>
-                <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>
-                  <BlockContent blocks={chapter.blocks} targetLanguage={config.targetLanguage} />
-                </div>
-                <ChapterPager
+      <ShowOriginalContext value={showOriginal}>
+        {isPaged && chapter !== undefined && location.kind === "chapter" ? (
+          <main>
+            <PagedChapter
+              key={`${location.index}:${showOriginal ? "original" : "mixed"}`}
+              title={chapterTitle(document.chapters, location.index, config.title)}
+              blocks={chapter.blocks}
+              sourceLanguage={config.sourceLanguage}
+              targetLanguage={config.targetLanguage}
+              initialPosition={
+                savedProgress?.chapterIndex === location.index ? savedProgress.position : undefined
+              }
+              startAtEnd={startAtEnd}
+              canHover={chrome.canHover}
+              onTurn={chrome.hide}
+              onToggleChrome={chrome.toggle}
+              onLeave={onLeave}
+              onPositionChange={onPositionChange}
+              onPageInfo={onPageInfo}
+            />
+          </main>
+        ) : (
+          /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only shortcut; every toolbar action is also reachable by keyboard */
+          <main className="px-6 pt-26 pb-32 sm:pt-30" onClick={chrome.onContentClick}>
+            <div className="mx-auto story-prose">
+              {location.kind === "end" ? (
+                <EndPage
                   storyId={story.id}
-                  index={location.index}
-                  chapterCount={chapterCount}
+                  title={config.title}
+                  wordCount={collectVocabularyUsage(document).length}
                 />
-              </article>
-            )}
-          </div>
-        </main>
-      )}
+              ) : chapter === undefined || location.kind !== "chapter" ? (
+                <WordList
+                  storyId={story.id}
+                  groups={groupWords(
+                    entries,
+                    collectVocabularyUsage(document),
+                    config.targetLanguage,
+                  )}
+                  chapters={document.chapters}
+                  storyTitle={config.title}
+                  notes={config.notes}
+                  targetLanguage={config.targetLanguage}
+                />
+              ) : (
+                <article lang={config.sourceLanguage}>
+                  <h1 className="mb-10 text-title leading-tight font-semibold">
+                    {chapterTitle(document.chapters, location.index, config.title)}
+                  </h1>
+                  <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>
+                    <BlockContent blocks={chapter.blocks} targetLanguage={config.targetLanguage} />
+                  </div>
+                  <ChapterPager
+                    storyId={story.id}
+                    index={location.index}
+                    chapterCount={chapterCount}
+                  />
+                </article>
+              )}
+            </div>
+          </main>
+        )}
+      </ShowOriginalContext>
 
       <ReaderBottomBar
         storyId={story.id}
