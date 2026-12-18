@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { t } from "../i18n/messages";
-import { WORD_LIST_SEGMENT, readerPath } from "./reader-location";
+import { readerPath, segmentAfterChapter } from "./reader-location";
 
 export function ChapterPager({
   storyId,
@@ -23,11 +23,11 @@ export function ChapterPager({
         <span />
       )}
       <Link
-        to={readerPath(storyId, isLast ? WORD_LIST_SEGMENT : String(index + 2))}
+        to={readerPath(storyId, segmentAfterChapter(index, chapterCount))}
         className="btn btn-primary"
         rel="next"
       >
-        {isLast ? t("reader.toWordList") : t("reader.next")}
+        {isLast ? t("reader.finish") : t("reader.next")}
       </Link>
     </nav>
   );

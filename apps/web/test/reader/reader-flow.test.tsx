@@ -85,7 +85,7 @@ describe("reading a story", () => {
     expect(article?.textContent).not.toContain("river");
   });
 
-  it("walks through the chapters to the word list and saves progress", async () => {
+  it("walks through the chapters to the end page and on to the word list", async () => {
     const user = userEvent.setup();
     const { store } = renderApp("/read/little-fox/1");
 
@@ -93,7 +93,12 @@ describe("reading a story", () => {
     await user.click(toolbar().getByRole("link", { name: "下一章" }));
     await screen.findByRole("heading", { level: 1, name: "第二章" });
     expect(toolbar().getByRole("button", { name: "第 2 章，共 2 章" })).toBeTruthy();
-    await user.click(toolbar().getByRole("link", { name: "單字整理" }));
+    await user.click(toolbar().getByRole("link", { name: "讀完了" }));
+
+    const end = await screen.findByRole("heading", { level: 1, name: "小狐狸與月亮" });
+    expect(end.closest("section")?.textContent).toContain("一路上遇到 1 個單字");
+    expect(screen.queryByRole("heading", { name: "單字整理" })).toBeNull();
+    await user.click(screen.getByRole("link", { name: "看單字整理" }));
 
     const wordList = await screen.findByRole("heading", { level: 1, name: "單字整理" });
     const section = wordList.closest("section");
@@ -106,6 +111,30 @@ describe("reading a story", () => {
       chapterCount: 2,
       percent: 100,
     });
+  });
+
+  it("offers to archive the book on the end page, with a way back", async () => {
+    const user = userEvent.setup();
+    const { store } = renderApp("/read/little-fox/end");
+
+    await user.click(await screen.findByRole("button", { name: "封存這本書" }));
+    expect(store.getSnapshot().archived).toEqual(["little-fox"]);
+    expect(screen.getByText(/已封存/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "移回書櫃" }));
+    expect(store.getSnapshot().archived).toEqual([]);
+    expect(screen.getByRole("button", { name: "封存這本書" })).toBeTruthy();
+  });
+
+  it("reopens a finished book at its end page", async () => {
+    const store = storeWith("scroll");
+    store.update((settings) => ({
+      ...settings,
+      progress: { "little-fox": { chapterIndex: 2, chapterCount: 2 } },
+    }));
+    renderApp("/read/little-fox", store);
+
+    expect(await screen.findByRole("button", { name: "封存這本書" })).toBeTruthy();
   });
 
   it("hides meanings in the word list until each one is revealed", async () => {

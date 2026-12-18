@@ -1,8 +1,13 @@
-import { IconCards, IconChevronLeft, IconChevronRight, IconList } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconFlag, IconList } from "@tabler/icons-react";
 import { Link } from "react-router";
 
 import { t } from "../i18n/messages";
-import { WORD_LIST_SEGMENT, readerPath, type ReaderLocation } from "./reader-location";
+import {
+  END_SEGMENT,
+  readerPath,
+  segmentAfterChapter,
+  type ReaderLocation,
+} from "./reader-location";
 
 const ICON_BUTTON = "btn btn-ghost btn-square size-11";
 
@@ -82,7 +87,7 @@ export function ReaderBottomBar({
       <div className="mx-auto flex h-14 max-w-xl items-center gap-1 px-1.5">
         {index > 0 ? (
           <Link
-            to={readerPath(storyId, String(index))}
+            to={readerPath(storyId, location.kind === "words" ? END_SEGMENT : String(index))}
             className={ICON_BUTTON}
             aria-label={t("reader.previous")}
           >
@@ -102,12 +107,12 @@ export function ReaderBottomBar({
           <span className="size-11" />
         ) : (
           <Link
-            to={readerPath(storyId, isLastChapter ? WORD_LIST_SEGMENT : String(index + 2))}
+            to={readerPath(storyId, segmentAfterChapter(index, chapterCount))}
             className={ICON_BUTTON}
-            aria-label={isLastChapter ? t("reader.toWordList") : t("reader.next")}
+            aria-label={isLastChapter ? t("reader.finish") : t("reader.next")}
           >
             {isLastChapter ? (
-              <IconCards className="size-6" stroke={1.75} aria-hidden="true" />
+              <IconFlag className="size-6" stroke={1.75} aria-hidden="true" />
             ) : (
               <IconChevronRight className="size-6" stroke={1.75} aria-hidden="true" />
             )}
