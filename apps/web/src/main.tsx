@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 
+import { UpdatePrompt } from "./pwa/update-prompt";
 import { createAppRouter } from "./router";
 import { SettingsProvider } from "./settings/settings-context";
 import { createSettingsStore } from "./settings/settings-store";
@@ -33,6 +34,7 @@ createRoot(root).render(
     <SettingsProvider store={settingsStore}>
       <StoryLibraryProvider library={library}>
         <RouterProvider router={router} />
+        <UpdatePrompt />
       </StoryLibraryProvider>
     </SettingsProvider>
   </StrictMode>,
