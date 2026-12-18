@@ -1,5 +1,10 @@
 import { isPartOfSpeech } from "./part-of-speech";
-import type { StoryConfig, VocabularyEntry, VocabularyExample } from "./story-config";
+import type {
+  StoryConfig,
+  VocabularyEntry,
+  VocabularyExample,
+  VocabularySense,
+} from "./story-config";
 import type { ValidationIssue, ValidationIssueCode } from "./validation-issue";
 
 export type StoryConfigValidation =
@@ -122,6 +127,33 @@ function readExamples(value: unknown, path: string, issues: IssueCollector): Voc
   return examples;
 }
 
+function readSenses(value: unknown, path: string, issues: IssueCollector): VocabularySense[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    issues.error(path, "wrong-type");
+    return [];
+  }
+  const senses: VocabularySense[] = [];
+  for (const [index, item] of value.entries()) {
+    const itemPath = `${path}[${index}]`;
+    if (!isFields(item)) {
+      issues.error(itemPath, "not-object");
+      continue;
+    }
+    const meaning = readRequiredString(item, "meaning", `${itemPath}.`, issues);
+    const examples = readExamples(item["examples"], `${itemPath}.examples`, issues);
+    const partOfSpeech = item["partOfSpeech"];
+    if (partOfSpeech === undefined) issues.error(`${itemPath}.partOfSpeech`, "missing");
+    else if (!isPartOfSpeech(partOfSpeech)) {
+      issues.error(`${itemPath}.partOfSpeech`, "invalid-value");
+    }
+    if (meaning !== undefined && isPartOfSpeech(partOfSpeech)) {
+      senses.push({ partOfSpeech, meaning, examples });
+    }
+  }
+  return senses;
+}
+
 function readEntry(
   value: unknown,
   path: string,
@@ -135,6 +167,7 @@ function readEntry(
   const reading = readOptionalString(value, "reading", prefix, issues);
   const note = readOptionalString(value, "note", prefix, issues);
   const examples = readExamples(value["examples"], `${prefix}examples`, issues);
+  const otherSenses = readSenses(value["otherSenses"], `${prefix}otherSenses`, issues);
   const caseSensitive = readOptionalBoolean(value, "caseSensitive", prefix, false, issues);
   const enabled = readOptionalBoolean(value, "enabled", prefix, true, issues);
 
@@ -166,6 +199,7 @@ function readEntry(
     partOfSpeech,
     meaning,
     examples,
+    otherSenses,
     caseSensitive,
     enabled,
     ...(reading === undefined ? {} : { reading }),

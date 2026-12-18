@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { CAN_HOVER_QUERY, useMediaQuery } from "./use-media-query";
+import { otherSensesOf } from "../words/other-senses";
 import { WordCard } from "./word-card";
 import { WordDialog } from "./word-dialog";
 import { WordPopover } from "./word-popover";
@@ -113,6 +114,7 @@ export function WordDetailsProvider({
       <WordCard
         entry={entry}
         original={active.token.original}
+        otherSenses={otherSensesOf(entry, entries.values())}
         targetLanguage={targetLanguage}
         titleId={titleId}
       />

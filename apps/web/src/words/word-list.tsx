@@ -50,7 +50,22 @@ function WordRow({
             {t("words.reveal")}
           </button>
         ) : (
-          <p className="text-base text-base-content">{entry.meaning}</p>
+          <>
+            <p className="text-base text-base-content">{entry.meaning}</p>
+            {item.otherSenses.length === 0 ? null : (
+              <ul className="mt-1 space-y-0.5" aria-label={t("word.otherSenses")}>
+                {item.otherSenses.map((sense) => (
+                  <li
+                    key={`${sense.partOfSpeech}:${sense.meaning}`}
+                    className="flex items-center gap-2 text-sm text-base-content/75"
+                  >
+                    <span className="pos-swatch" data-pos={sense.partOfSpeech} aria-hidden="true" />
+                    {PART_OF_SPEECH_LABELS[sense.partOfSpeech]}　{sense.meaning}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
         <p className="mt-1 text-sm text-base-content/70">
           {t("word.original")}：{usage.originals.join("、")}　

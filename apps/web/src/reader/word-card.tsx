@@ -1,4 +1,4 @@
-import type { VocabularyEntry } from "@ai-story/story-schema";
+import type { VocabularyEntry, VocabularySense } from "@ai-story/story-schema";
 
 import { PART_OF_SPEECH_LABELS, t } from "../i18n/messages";
 import { SpeakButton } from "./speak-button";
@@ -8,6 +8,8 @@ export interface WordCardProps {
   readonly original: string;
   readonly targetLanguage: string;
   readonly titleId?: string;
+  /** Other parts of speech or meanings of the word, listed below the one used here. */
+  readonly otherSenses?: readonly VocabularySense[];
 }
 
 function Headword({
@@ -38,7 +40,49 @@ function ExampleText({ text, language }: { readonly text: string; readonly langu
   );
 }
 
-export function WordCard({ entry, original, targetLanguage, titleId }: WordCardProps) {
+function OtherSenses({
+  senses,
+  targetLanguage,
+}: {
+  readonly senses: readonly VocabularySense[];
+  readonly targetLanguage: string;
+}) {
+  return (
+    <section
+      className="mt-4 border-t border-[var(--color-line)] pt-3"
+      aria-label={t("word.otherSenses")}
+    >
+      <h3 className="text-xs font-semibold text-base-content/60">{t("word.otherSenses")}</h3>
+      <ul className="mt-2 space-y-2.5">
+        {senses.map((sense) => (
+          <li key={`${sense.partOfSpeech}:${sense.meaning}`}>
+            <p className="flex items-center gap-2 text-sm text-base-content/80">
+              <span className="pos-swatch" data-pos={sense.partOfSpeech} aria-hidden="true" />
+              {PART_OF_SPEECH_LABELS[sense.partOfSpeech]}
+              <span className="text-base-content">{sense.meaning}</span>
+            </p>
+            {sense.examples.slice(0, 1).map((example) => (
+              <p key={example.text} className="mt-0.5 ps-4 text-sm text-base-content/70">
+                <span lang={targetLanguage} className="font-serif">
+                  {example.text}
+                </span>
+                {example.translation === undefined ? null : `　${example.translation}`}
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function WordCard({
+  entry,
+  original,
+  targetLanguage,
+  titleId,
+  otherSenses = [],
+}: WordCardProps) {
   return (
     <div className="text-left">
       <div>
@@ -92,6 +136,10 @@ export function WordCard({ entry, original, targetLanguage, titleId }: WordCardP
         <p className="mt-4 text-sm text-base-content/80">
           {t("word.note")}：{entry.note}
         </p>
+      )}
+
+      {otherSenses.length === 0 ? null : (
+        <OtherSenses senses={otherSenses} targetLanguage={targetLanguage} />
       )}
     </div>
   );
