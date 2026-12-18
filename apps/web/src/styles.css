@@ -364,6 +364,24 @@
     }
   }
 
+  .speak-target {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .speak-target:hover,
+  .speak-target[data-speaking="true"] {
+    background: var(--color-base-200);
+  }
+
+  .speak-target .speak-icon {
+    color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  }
+
+  .speak-target[data-speaking="true"] .speak-icon {
+    color: var(--color-primary);
+  }
+
   .pos-swatch {
     --token-color: var(--color-primary);
     display: inline-block;

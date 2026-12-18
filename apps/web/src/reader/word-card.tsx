@@ -1,7 +1,7 @@
 import type { VocabularyEntry } from "@ai-story/story-schema";
 
 import { PART_OF_SPEECH_LABELS, t } from "../i18n/messages";
-import { canSpeak, speak } from "./speak";
+import { SpeakButton } from "./speak-button";
 
 export interface WordCardProps {
   readonly entry: VocabularyEntry;
@@ -10,50 +10,52 @@ export interface WordCardProps {
   readonly titleId?: string;
 }
 
-function SpeakerIcon() {
+function Headword({
+  entry,
+  language,
+  titleId,
+}: {
+  readonly entry: VocabularyEntry;
+  readonly language: string;
+  readonly titleId: string | undefined;
+}) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
+    <span
+      id={titleId}
+      lang={language}
+      className="block min-w-0 font-serif text-2xl leading-tight text-base-content"
     >
-      <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" strokeLinejoin="round" />
-      <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" strokeLinecap="round" />
-    </svg>
+      {entry.target}
+    </span>
+  );
+}
+
+function ExampleText({ text, language }: { readonly text: string; readonly language: string }) {
+  return (
+    <span lang={language} className="block font-serif text-base text-base-content">
+      {text}
+    </span>
   );
 }
 
 export function WordCard({ entry, original, targetLanguage, titleId }: WordCardProps) {
   return (
     <div className="text-left">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0">
-          <p
-            id={titleId}
-            lang={targetLanguage}
-            className="font-serif text-2xl leading-tight text-base-content"
-          >
-            {entry.target}
+      <div>
+        <SpeakButton
+          text={entry.target}
+          language={targetLanguage}
+          label={t("word.speak", { word: entry.target })}
+          className="speak-target -mx-2 -my-1 flex max-w-full items-center gap-2 rounded-field px-2 py-1 text-left"
+          fallback={<Headword entry={entry} language={targetLanguage} titleId={titleId} />}
+        >
+          <Headword entry={entry} language={targetLanguage} titleId={titleId} />
+        </SpeakButton>
+        {entry.reading === undefined ? null : (
+          <p lang={targetLanguage} className="mt-0.5 text-sm text-base-content/70">
+            {entry.reading}
           </p>
-          {entry.reading === undefined ? null : (
-            <p lang={targetLanguage} className="mt-0.5 text-sm text-base-content/70">
-              {entry.reading}
-            </p>
-          )}
-        </div>
-        {canSpeak() ? (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-square ms-auto shrink-0"
-            aria-label={t("word.speak", { word: entry.target })}
-            onClick={() => speak(entry.target, targetLanguage)}
-          >
-            <SpeakerIcon />
-          </button>
-        ) : null}
+        )}
       </div>
 
       <p className="mt-3 flex items-center gap-2 text-sm text-base-content/80">
@@ -69,9 +71,15 @@ export function WordCard({ entry, original, targetLanguage, titleId }: WordCardP
         <ul className="mt-4 space-y-3" aria-label={t("word.examples")}>
           {entry.examples.map((example) => (
             <li key={example.text} className="border-s-2 border-base-content/15 ps-3">
-              <p lang={targetLanguage} className="font-serif text-base text-base-content">
-                {example.text}
-              </p>
+              <SpeakButton
+                text={example.text}
+                language={targetLanguage}
+                label={t("word.speakExample", { sentence: example.text })}
+                className="speak-target -mx-2 flex w-[calc(100%+1rem)] items-start justify-between gap-2 rounded-field px-2 py-0.5 text-left"
+                fallback={<ExampleText text={example.text} language={targetLanguage} />}
+              >
+                <ExampleText text={example.text} language={targetLanguage} />
+              </SpeakButton>
               {example.translation === undefined ? null : (
                 <p className="mt-0.5 text-sm text-base-content/70">{example.translation}</p>
               )}
