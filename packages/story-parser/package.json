@@ -1,0 +1,17 @@
+{
+  "name": "@ai-story/story-parser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ai-story/story-schema": "workspace:*",
+    "fflate": "catalog:",
+    "marked": "catalog:"
+  },
+  "devDependencies": {
+    "happy-dom": "catalog:"
+  }
+}
