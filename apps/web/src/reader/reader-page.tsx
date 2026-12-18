@@ -11,6 +11,7 @@ import {
   withReadingPosition,
 } from "../settings/settings-actions";
 import { chapterBlockCounts, readingPercent } from "./reading-percent";
+import { EndPage } from "./end-page";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { useStoryCatalog } from "../stories/story-catalog-context";
 import type { StoryEntry } from "../stories/story-entry";
@@ -23,7 +24,7 @@ import { chapterTitle } from "./chapter-title";
 import { ContentsDrawer } from "./contents-drawer";
 import { PagedChapter } from "./paged-chapter";
 import {
-  WORD_LIST_SEGMENT,
+  segmentAfterChapter,
   locationFromProgress,
   parseReaderLocation,
   progressIndex,
@@ -120,8 +121,7 @@ function StoryReader({
   const onLeave = (direction: "previousChapter" | "nextChapter"): void => {
     if (chapterIndex === undefined) return;
     if (direction === "nextChapter") {
-      const isLast = chapterIndex === chapterCount - 1;
-      void navigate(readerPath(story.id, isLast ? WORD_LIST_SEGMENT : String(chapterIndex + 2)));
+      void navigate(readerPath(story.id, segmentAfterChapter(chapterIndex, chapterCount)));
     } else if (chapterIndex > 0) {
       void navigate(readerPath(story.id, String(chapterIndex)), { state: { startAtEnd: true } });
     }
@@ -147,9 +147,11 @@ function StoryReader({
 
   const progress = (percent ?? 0) / 100;
   const progressLabel =
-    location.kind === "words"
-      ? t("reader.toWordList")
-      : t("reader.progress", { current: location.index + 1, total: chapterCount });
+    location.kind === "chapter"
+      ? t("reader.progress", { current: location.index + 1, total: chapterCount })
+      : location.kind === "words"
+        ? t("reader.toWordList")
+        : t("reader.finished");
   const chapter = location.kind === "chapter" ? document.chapters[location.index] : undefined;
   const savedProgress = settings.progress[story.id];
   const barLabel =
@@ -195,7 +197,13 @@ function StoryReader({
         /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only shortcut; every toolbar action is also reachable by keyboard */
         <main className="px-6 pt-26 pb-32 sm:pt-30" onClick={chrome.onContentClick}>
           <div className="mx-auto story-prose">
-            {chapter === undefined || location.kind !== "chapter" ? (
+            {location.kind === "end" ? (
+              <EndPage
+                storyId={story.id}
+                title={config.title}
+                wordCount={collectVocabularyUsage(document).length}
+              />
+            ) : chapter === undefined || location.kind !== "chapter" ? (
               <WordList
                 storyId={story.id}
                 groups={groupWords(
