@@ -1,1 +1,2 @@
-export { htmlToBlocks, type HtmlToBlocksOptions } from "./html-to-blocks";
+export { parseMarkdown } from "./parse-markdown";
+export { parsePlainText } from "./parse-text";
