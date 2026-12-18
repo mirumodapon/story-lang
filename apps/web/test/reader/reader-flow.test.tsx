@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_ROUTES } from "../../src/router";
@@ -44,6 +44,17 @@ function renderApp(path: string, store: SettingsStore = createSettingsStore(new 
 
 afterEach(cleanup);
 
+function toolbarVisibility() {
+  return [
+    screen.getByRole("banner", { hidden: true }),
+    screen.getByRole("navigation", { name: "章節", hidden: true }),
+  ].map((bar) => bar.dataset["visible"]);
+}
+
+function toolbar() {
+  return within(screen.getByRole("navigation", { name: "章節" }));
+}
+
 describe("reading a story", () => {
   it("lists stories in the library with their languages and word count", async () => {
     renderApp("/");
@@ -70,9 +81,11 @@ describe("reading a story", () => {
     const user = userEvent.setup();
     const { store } = renderApp("/read/little-fox/1");
 
-    await user.click(await screen.findByRole("link", { name: "下一章" }));
+    await screen.findByRole("heading", { level: 1, name: "第一章" });
+    await user.click(toolbar().getByRole("link", { name: "下一章" }));
     await screen.findByRole("heading", { level: 1, name: "第二章" });
-    await user.click(screen.getByRole("link", { name: "單字整理" }));
+    expect(toolbar().getByRole("button", { name: "第 2 章，共 2 章" })).toBeTruthy();
+    await user.click(toolbar().getByRole("link", { name: "單字整理" }));
 
     const wordList = await screen.findByRole("heading", { level: 1, name: "單字整理" });
     const section = wordList.closest("section");
@@ -148,6 +161,24 @@ describe("reading a story", () => {
       chapterCount: 2,
       position: { blockIndex: 0, offsetPx: -40 },
     });
+  });
+
+  it("hides the toolbars on a tap on the text and brings them back on the next one", async () => {
+    const user = userEvent.setup();
+    renderApp("/read/little-fox/1");
+    const heading = await screen.findByRole("heading", { level: 1, name: "第一章" });
+    const paragraph = heading.closest("article")?.querySelector("p");
+    if (paragraph === null || paragraph === undefined) throw new Error("missing paragraph");
+
+    await user.click(paragraph);
+    expect(toolbarVisibility()).toEqual(["false", "false"]);
+
+    await user.click(screen.getByRole("button", { name: "moon" }));
+    await user.keyboard("{Escape}");
+    expect(toolbarVisibility()).toEqual(["false", "false"]);
+
+    await user.click(paragraph);
+    expect(toolbarVisibility()).toEqual(["true", "true"]);
   });
 
   it("explains when the story does not exist", async () => {

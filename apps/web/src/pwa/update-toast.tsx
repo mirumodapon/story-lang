@@ -10,7 +10,10 @@ export interface UpdateToastProps {
 export function UpdateToast({ needRefresh, offlineReady, onUpdate, onDismiss }: UpdateToastProps) {
   if (!needRefresh && !offlineReady) return null;
   return (
-    <div className="toast toast-end toast-bottom z-50" role="status">
+    <div
+      className="toast toast-end toast-bottom z-50 mb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:mb-0"
+      role="status"
+    >
       <div className="word-popover flex items-center gap-3 rounded-box px-4 py-3">
         <p className="text-sm">{needRefresh ? t("update.available") : t("update.offlineReady")}</p>
         {needRefresh ? (
