@@ -6,8 +6,6 @@ export const READING_MODES = ["paged", "scroll"] as const;
 
 export type ReadingMode = (typeof READING_MODES)[number];
 
-export type VocabularyOverrides = Readonly<Record<string, Readonly<Record<string, boolean>>>>;
-
 export interface ReadingPosition {
   readonly blockIndex: number;
   readonly offsetPx: number;
@@ -24,7 +22,6 @@ export interface Settings {
   readonly theme: ThemePreference;
   readonly colorByPartOfSpeech: boolean;
   readonly readingMode: ReadingMode;
-  readonly vocabularyOverrides: VocabularyOverrides;
   readonly progress: Readonly<Record<string, ReadingProgress>>;
 }
 
@@ -32,7 +29,6 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   colorByPartOfSpeech: true,
   readingMode: "paged",
-  vocabularyOverrides: {},
   progress: {},
 };
 
@@ -46,20 +42,6 @@ function isThemePreference(value: unknown): value is ThemePreference {
 
 function isReadingMode(value: unknown): value is ReadingMode {
   return typeof value === "string" && (READING_MODES as readonly string[]).includes(value);
-}
-
-function readOverrides(value: unknown): VocabularyOverrides {
-  if (!isRecord(value)) return {};
-  const overrides: Record<string, Record<string, boolean>> = {};
-  for (const [storyId, entries] of Object.entries(value)) {
-    if (!isRecord(entries)) continue;
-    const flags: Record<string, boolean> = {};
-    for (const [entryId, enabled] of Object.entries(entries)) {
-      if (typeof enabled === "boolean") flags[entryId] = enabled;
-    }
-    overrides[storyId] = flags;
-  }
-  return overrides;
 }
 
 function isCount(value: unknown): value is number {
@@ -103,7 +85,6 @@ export function readSettings(value: unknown): Settings {
     readingMode: isReadingMode(value["readingMode"])
       ? value["readingMode"]
       : DEFAULT_SETTINGS.readingMode,
-    vocabularyOverrides: readOverrides(value["vocabularyOverrides"]),
     progress: readProgress(value["progress"]),
   };
 }

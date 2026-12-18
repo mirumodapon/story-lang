@@ -93,7 +93,7 @@ stories/
 | `vocabulary[].examples`            |      | 例句與翻譯                                                                                                        |
 | `vocabulary[].note`                |      | 補充說明                                                                                                          |
 | `vocabulary[].caseSensitive`       |      | 預設 `false`；只影響有大小寫的文字                                                                                |
-| `vocabulary[].enabled`             |      | 預設 `true`；可在設定頁覆寫                                                                                       |
+| `vocabulary[].enabled`             |      | 預設 `true`；設 `false` 的詞不抽換。要改變抽換哪些詞，直接編輯 `story.json`                                       |
 | `notes`                            |      | 學習筆記，顯示在故事最後的單字整理                                                                                |
 
 ## 4. 功能
@@ -142,11 +142,11 @@ stories/
 
 - 主題：跟隨系統、ayu Light、ayu Mirage、ayu Dark（跟隨系統時，亮色用 Light、暗色用 Mirage）
 - 依詞性上色：開／關
-- 每本故事可以逐一開關抽換詞，或全部開啟、全部關閉
+- 閱讀方式：翻頁或捲動
+- 抽換哪些詞只由 `story.json` 的 `enabled` 決定，網頁上不提供開關
 
 ### 4.6 匯出與匯入
 
-- **匯出設定檔**：把某本故事目前的抽換詞開關寫回 `story.json`，下載後可以放回 `stories/` 資料夾
 - **匯入故事**：選擇一個故事資料夾（`story.json` + 原文 + 圖片），存在瀏覽器裡
 - **備份**：把所有設定、閱讀進度和匯入故事匯出成一個 JSON 檔；也可以從備份檔還原
 

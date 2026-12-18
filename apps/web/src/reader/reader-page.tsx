@@ -4,7 +4,6 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 
 import { t } from "../i18n/messages";
 import { READING_BLOCKS_ATTRIBUTE } from "../session/page-scroll";
-import { effectiveVocabulary } from "../settings/effective-vocabulary";
 import type { ReadingPosition } from "../settings/settings";
 import { withProgress, withReadingPosition } from "../settings/settings-actions";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
@@ -54,10 +53,7 @@ function StoryReader({
   const [isContentsOpen, setIsContentsOpen] = useState(false);
   const { config } = story;
 
-  const entries = useMemo(
-    () => effectiveVocabulary(config.vocabulary, settings.vocabularyOverrides[story.id]),
-    [config.vocabulary, settings.vocabularyOverrides, story.id],
-  );
+  const entries = config.vocabulary;
   const entriesById = useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
   const document = useMemo(
     () => (state.status === "ready" ? applyVocabulary(state.document, entries) : undefined),

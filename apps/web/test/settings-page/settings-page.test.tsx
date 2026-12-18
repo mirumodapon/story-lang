@@ -79,27 +79,11 @@ describe("settings page", () => {
     expect(store.getSnapshot().readingMode).toBe("scroll");
   });
 
-  it("switches vocabulary entries one by one, all at once, and back to the defaults", async () => {
-    const { store, user } = await renderSettings();
-    const moon = screen.getByRole("checkbox", { name: /moon/ });
-    const river = screen.getByRole("checkbox", { name: /river/ });
-    expect([(moon as HTMLInputElement).checked, (river as HTMLInputElement).checked]).toEqual([
-      true,
-      false,
-    ]);
+  it("no longer offers per-word switches", async () => {
+    await renderSettings();
 
-    await user.click(river);
-    expect(store.getSnapshot().vocabularyOverrides["little-fox"]).toEqual({ river: true });
-    expect(screen.getByText("已開啟 2 個，共 2 個")).toBeTruthy();
-
-    await user.click(screen.getByRole("button", { name: "全部關閉" }));
-    expect(store.getSnapshot().vocabularyOverrides["little-fox"]).toEqual({
-      moon: false,
-      river: false,
-    });
-
-    await user.click(screen.getByRole("button", { name: "恢復設定檔的預設" }));
-    expect(store.getSnapshot().vocabularyOverrides).toEqual({});
+    expect(screen.queryByRole("heading", { name: "抽換詞" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /moon/ })).toBeNull();
   });
 
   it("imports a story folder and lists it for deletion", async () => {

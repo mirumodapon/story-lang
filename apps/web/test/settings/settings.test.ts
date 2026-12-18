@@ -8,12 +8,12 @@ describe("readSettings", () => {
     expect(readSettings("dark")).toEqual(DEFAULT_SETTINGS);
   });
 
-  it("keeps valid values and drops malformed ones", () => {
+  it("keeps valid values and drops malformed or retired ones", () => {
     const raw = {
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
       readingMode: "scroll",
-      vocabularyOverrides: { fox: { moon: false, river: "yes" }, broken: 3 },
+      vocabularyOverrides: { fox: { moon: false } },
       progress: {
         fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
         owl: { chapterIndex: 0, chapterCount: 3, position: { blockIndex: -1, offsetPx: 0 } },
@@ -28,7 +28,6 @@ describe("readSettings", () => {
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
       readingMode: "scroll",
-      vocabularyOverrides: { fox: { moon: false } },
       progress: {
         fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
         owl: { chapterIndex: 0, chapterCount: 3 },
