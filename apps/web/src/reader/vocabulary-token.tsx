@@ -1,6 +1,7 @@
 import type { VocabularyInline } from "@ai-story/story-schema";
 import { useState } from "react";
 
+import { useShowOriginal } from "./show-original-context";
 import { useWordDetails } from "./word-details-context";
 
 export function VocabularyToken({
@@ -13,13 +14,15 @@ export function VocabularyToken({
   const details = useWordDetails();
   const [element, setElement] = useState<HTMLButtonElement | null>(null);
   const isActive = element !== null && details.activeAnchor === element;
+  const showOriginal = useShowOriginal();
 
   return (
     <button
       ref={setElement}
       type="button"
-      lang={language}
+      lang={showOriginal ? undefined : language}
       className="vocabulary-token"
+      data-original={showOriginal ? "" : undefined}
       data-pos={token.partOfSpeech}
       aria-haspopup="dialog"
       aria-expanded={isActive}
@@ -38,7 +41,7 @@ export function VocabularyToken({
       onBlur={(event) => details.focusLeave(event.relatedTarget as Element | null)}
       onClick={(event) => details.activate(token, event.currentTarget)}
     >
-      {token.target}
+      {showOriginal ? token.original : token.target}
     </button>
   );
 }

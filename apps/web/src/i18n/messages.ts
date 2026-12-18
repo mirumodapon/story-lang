@@ -55,6 +55,7 @@ export const MESSAGES = {
   "reader.pageProgress": "第 {chapter} 章　{current} / {total}",
   "reader.toWordList": "單字整理",
   "reader.finish": "讀完了",
+  "reader.showOriginal": "顯示原文",
   "reader.finished": "讀完了",
   "end.eyebrow": "讀完了",
   "end.summary": "你讀完了《{title}》，一路上遇到 {count} 個單字。",

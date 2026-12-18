@@ -113,6 +113,24 @@ describe("reading a story", () => {
     });
   });
 
+  it("shows the original words while the original-text button is pressed", async () => {
+    const user = userEvent.setup();
+    renderApp("/read/little-fox/1");
+    const heading = await screen.findByRole("heading", { level: 1, name: "第一章" });
+    const article = heading.closest("article");
+    const toggle = screen.getByRole("button", { name: "顯示原文" });
+
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(article?.textContent).toContain("小狐狸看著月亮");
+    expect(screen.queryByRole("button", { name: "moon" })).toBeNull();
+    expect(screen.getByRole("button", { name: "月亮" })).toBeTruthy();
+
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "moon" })).toBeTruthy();
+  });
+
   it("offers to archive the book on the end page, with a way back", async () => {
     const user = userEvent.setup();
     const { store } = renderApp("/read/little-fox/end");
