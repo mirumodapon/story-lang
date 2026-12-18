@@ -166,6 +166,17 @@ describe("reading a story", () => {
     expect(screen.getByText("月亮的意思")).toBeTruthy();
   });
 
+  it("opens the word card from the word list", async () => {
+    const user = userEvent.setup();
+    renderApp("/read/little-fox/words");
+
+    await user.click(await screen.findByRole("button", { name: "moon" }));
+
+    const dialog = document.querySelector("dialog[open]");
+    expect(dialog?.textContent).toContain("月亮的意思");
+    expect(dialog?.textContent).toContain("原文：月亮");
+  });
+
   it("resumes at the saved chapter", async () => {
     const store = storeWith("scroll");
     store.update((settings) => ({
