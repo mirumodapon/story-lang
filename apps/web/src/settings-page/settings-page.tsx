@@ -2,7 +2,6 @@ import { t } from "../i18n/messages";
 import { AppearanceSettings } from "./appearance-settings";
 import { BackupSettings } from "./backup-settings";
 import { ImportedStoriesSettings } from "./imported-stories-settings";
-import { VocabularySettings } from "./vocabulary-settings";
 
 export interface SettingsPageProps {
   readonly confirm?: (message: string) => boolean;
@@ -17,7 +16,6 @@ export function SettingsPage({
     <main className="mx-auto max-w-3xl px-6 pb-24">
       <h1 className="mt-8 mb-10 font-serif text-[2.44rem] leading-tight">{t("settings.title")}</h1>
       <AppearanceSettings />
-      <VocabularySettings />
       <ImportedStoriesSettings confirm={confirm} now={now} />
       <BackupSettings confirm={confirm} now={now} />
     </main>
