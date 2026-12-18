@@ -1,6 +1,7 @@
 import type { StoryConfig, StoryDocument } from "@ai-story/story-schema";
 import { parseStorySource } from "@ai-story/story-parser";
 
+import { mediaTypeOf } from "./media-type";
 import { resolveImages } from "./resolve-images";
 import type { StoryFiles } from "./story-entry";
 
@@ -18,21 +19,7 @@ export interface ObjectUrls {
   revoke(url: string): void;
 }
 
-const IMAGE_TYPES: Readonly<Record<string, string>> = {
-  gif: "image/gif",
-  jpeg: "image/jpeg",
-  jpg: "image/jpeg",
-  png: "image/png",
-  svg: "image/svg+xml",
-  webp: "image/webp",
-};
-
 const EXTERNAL_IMAGE = /^https?:\/\//i;
-
-function imageType(path: string): string {
-  const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
-  return IMAGE_TYPES[extension] ?? "application/octet-stream";
-}
 
 function joinRelative(sourcePath: string, reference: string): string | undefined {
   if (reference.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(reference)) return undefined;
@@ -65,7 +52,7 @@ export async function loadStoryDocument(
     if (cached !== undefined) return cached;
     const asset = parsed.embeddedAssets.get(path);
     if (asset === undefined) return undefined;
-    const url = objectUrls.create(asset, imageType(path));
+    const url = objectUrls.create(asset, mediaTypeOf(path));
     createdUrls.push(url);
     embeddedUrls.set(path, url);
     return url;
