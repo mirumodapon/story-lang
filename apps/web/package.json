@@ -16,6 +16,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:",
+    "workbox-precaching": "catalog:",
+    "workbox-routing": "catalog:",
     "workbox-window": "catalog:"
   },
   "devDependencies": {
