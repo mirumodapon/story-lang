@@ -12,6 +12,7 @@ describe("readSettings", () => {
     const raw = {
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
+      readingMode: "scroll",
       vocabularyOverrides: { fox: { moon: false, river: "yes" }, broken: 3 },
       progress: {
         fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
@@ -26,6 +27,7 @@ describe("readSettings", () => {
     expect(settings).toEqual({
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
+      readingMode: "scroll",
       vocabularyOverrides: { fox: { moon: false } },
       progress: {
         fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
@@ -36,5 +38,10 @@ describe("readSettings", () => {
 
   it("falls back to the system theme for unknown theme names", () => {
     expect(readSettings({ theme: "solarized" }).theme).toBe("system");
+  });
+
+  it("turns pages unless scrolling was chosen", () => {
+    expect(readSettings({}).readingMode).toBe("paged");
+    expect(readSettings({ readingMode: "sideways" }).readingMode).toBe("paged");
   });
 });

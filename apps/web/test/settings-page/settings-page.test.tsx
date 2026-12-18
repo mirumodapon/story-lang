@@ -70,6 +70,15 @@ describe("settings page", () => {
     expect(store.getSnapshot().colorByPartOfSpeech).toBe(false);
   });
 
+  it("switches between turning pages and scrolling", async () => {
+    const { store, user } = await renderSettings();
+
+    expect(screen.getByRole("radio", { name: /翻頁/ })).toHaveProperty("checked", true);
+    await user.click(screen.getByRole("radio", { name: /捲動/ }));
+
+    expect(store.getSnapshot().readingMode).toBe("scroll");
+  });
+
   it("switches vocabulary entries one by one, all at once, and back to the defaults", async () => {
     const { store, user } = await renderSettings();
     const moon = screen.getByRole("checkbox", { name: /moon/ });
