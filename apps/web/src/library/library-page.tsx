@@ -1,4 +1,5 @@
 import type { VocabularyEntry, VocabularyInline } from "@ai-story/story-schema";
+import { IconCircleCheckFilled, IconDownload, IconRefresh, type Icon } from "@tabler/icons-react";
 import { Link } from "react-router";
 
 import { languageName } from "../i18n/language-name";
@@ -73,53 +74,58 @@ function downloadLabels(state: DownloadState | undefined): string[] {
 function DownloadButton({
   story,
   state,
+  confirm,
 }: {
   readonly story: StoryEntry;
   readonly state: DownloadState | undefined;
+  readonly confirm: (message: string) => boolean;
 }) {
   const downloads = useDownloads();
   if (downloads === null) return null;
   const { title } = story.config;
   const status = state?.status ?? "none";
+  const className = "btn btn-ghost btn-square size-11 shrink-0";
   if (state?.kind === "working") {
     return (
       <button
         type="button"
-        className="btn btn-ghost btn-sm"
+        className={className}
         disabled
         aria-label={t("library.downloading", { title })}
       >
-        <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-        {t("library.downloadingShort")}
+        <span className="loading loading-spinner loading-sm" aria-hidden="true" />
       </button>
     );
   }
-  const [label, short, action] =
-    status === "downloaded"
-      ? [
-          t("library.removeDownload", { title }),
-          t("library.removeShort"),
-          () => downloads.manager.remove(story.id),
-        ]
-      : status === "outdated"
-        ? [
-            t("library.update", { title }),
-            t("library.updateShort"),
-            () => downloads.manager.download(story.id),
-          ]
-        : [
-            t("library.download", { title }),
-            t("library.downloadShort"),
-            () => downloads.manager.download(story.id),
-          ];
+  const actions: Record<typeof status, { label: string; icon: Icon; run: () => void }> = {
+    none: {
+      label: t("library.download", { title }),
+      icon: IconDownload,
+      run: () => void downloads.manager.download(story.id),
+    },
+    outdated: {
+      label: t("library.update", { title }),
+      icon: IconRefresh,
+      run: () => void downloads.manager.download(story.id),
+    },
+    downloaded: {
+      label: t("library.removeDownload", { title }),
+      icon: IconCircleCheckFilled,
+      run: () => {
+        if (confirm(t("library.confirmRemove", { title }))) void downloads.manager.remove(story.id);
+      },
+    },
+  };
+  const { label, icon: ActionIcon, run } = actions[status];
   return (
     <button
       type="button"
-      className="btn btn-ghost btn-sm"
+      className={`${className} ${status === "downloaded" ? "text-success" : ""}`}
       aria-label={label}
-      onClick={() => void action()}
+      title={label}
+      onClick={run}
     >
-      {short}
+      <ActionIcon className="size-6" stroke={1.75} aria-hidden="true" />
     </button>
   );
 }
@@ -128,10 +134,12 @@ function StoryRow({
   story,
   progress,
   download,
+  confirm,
 }: {
   readonly story: StoryEntry;
   readonly progress: ReadingProgress | undefined;
   readonly download: DownloadState | undefined;
+  readonly confirm: (message: string) => boolean;
 }) {
   const { config } = story;
   const details = [
@@ -157,25 +165,25 @@ function StoryRow({
         )}
         <span className="mt-2 block text-sm text-base-content/65">{details.join("　")}</span>
       </Link>
-      {story.origin === "bundled" ? <DownloadButton story={story} state={download} /> : null}
+      {story.origin === "bundled" ? (
+        <DownloadButton story={story} state={download} confirm={confirm} />
+      ) : null}
     </li>
   );
 }
 
-export function LibraryPage() {
+export function LibraryPage({
+  confirm = (message) => window.confirm(message),
+}: {
+  readonly confirm?: (message: string) => boolean;
+}) {
   const { stories } = useStoryCatalog();
   const { progress } = useSettings();
   const downloads = useDownloads();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 pt-6 pb-24">
-      <nav className="flex h-12 items-center justify-between">
-        <p className="font-serif text-lg">{t("appName")}</p>
-        <Link to="/settings" className="btn btn-ghost btn-sm -me-3">
-          {t("nav.settings")}
-        </Link>
-      </nav>
-      <section className="py-16 sm:py-24" aria-label={t("appName")}>
+    <main className="mx-auto max-w-3xl px-6 pb-24">
+      <section className="py-12 sm:py-24" aria-label={t("appName")}>
         <DemoSentence />
       </section>
 
@@ -193,6 +201,7 @@ export function LibraryPage() {
                 story={story}
                 progress={progress[story.id]}
                 download={downloads?.snapshot[story.id]}
+                confirm={confirm}
               />
             ))}
           </ul>

@@ -16,11 +16,18 @@ import { MemoryCacheStorage, fakeFetcher } from "../support/memory-cache-storage
 import { MemoryStorage } from "../support/memory-storage";
 import { memoryCatalog, memoryFiles, storyConfig } from "../support/story-fixtures";
 
-afterEach(cleanup);
+let confirmAnswer = true;
+const originalConfirm = window.confirm;
+
+afterEach(() => {
+  cleanup();
+  window.confirm = originalConfirm;
+});
 
 describe("downloading stories for offline reading", () => {
   it("downloads a bundled story from the library and offers to remove it", async () => {
     installMatchMedia([]);
+    window.confirm = () => confirmAnswer;
     const user = userEvent.setup();
     const manager = createDownloadManager(
       createStoryDownloads(
@@ -48,8 +55,18 @@ describe("downloading stories for offline reading", () => {
 
     await user.click(await screen.findByRole("button", { name: "下載 小狐狸與月亮 以便離線閱讀" }));
 
-    expect(await screen.findByRole("button", { name: "移除 小狐狸與月亮 的下載" })).toBeTruthy();
+    const remove = await screen.findByRole("button", { name: "移除 小狐狸與月亮 的下載" });
     expect(screen.getByRole("link", { name: /小狐狸與月亮/ }).textContent).toContain("已下載");
+
+    confirmAnswer = false;
+    await user.click(remove);
+    expect(screen.getByRole("button", { name: "移除 小狐狸與月亮 的下載" })).toBeTruthy();
+
+    confirmAnswer = true;
+    await user.click(remove);
+    expect(
+      await screen.findByRole("button", { name: "下載 小狐狸與月亮 以便離線閱讀" }),
+    ).toBeTruthy();
   });
 
   it("explains that a story must be downloaded when it cannot be fetched offline", async () => {
