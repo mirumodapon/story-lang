@@ -5,7 +5,12 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { t } from "../i18n/messages";
 import { READING_BLOCKS_ATTRIBUTE } from "../session/page-scroll";
 import type { ReadingPosition } from "../settings/settings";
-import { withProgress, withReadingPosition } from "../settings/settings-actions";
+import {
+  withProgress,
+  withReadingPercent,
+  withReadingPosition,
+} from "../settings/settings-actions";
+import { chapterBlockCounts, readingPercent } from "./reading-percent";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { useStoryCatalog } from "../stories/story-catalog-context";
 import type { StoryEntry } from "../stories/story-entry";
@@ -69,6 +74,25 @@ function StoryReader({
     store.update(withProgress(story.id, progressValue, chapterCount));
   }, [store, story.id, progressValue, chapterCount]);
 
+  const blockCounts = useMemo(
+    () => (document === undefined ? [] : chapterBlockCounts(document)),
+    [document],
+  );
+  const saved = settings.progress[story.id];
+  const percent =
+    progressValue === undefined
+      ? undefined
+      : readingPercent(
+          blockCounts,
+          progressValue,
+          saved?.chapterIndex === progressValue ? saved.position?.blockIndex : undefined,
+        );
+
+  useEffect(() => {
+    if (percent === undefined) return;
+    store.update(withReadingPercent(story.id, percent));
+  }, [store, story.id, percent]);
+
   const chapterIndex = location?.kind === "chapter" ? location.index : undefined;
   const isPaged = settings.readingMode === "paged" && chapterIndex !== undefined;
   useReadingPosition(store, story.id, isPaged ? undefined : chapterIndex);
@@ -121,7 +145,7 @@ function StoryReader({
     );
   }
 
-  const progress = (progressIndex(location, chapterCount) + 1) / (chapterCount + 1);
+  const progress = (percent ?? 0) / 100;
   const progressLabel =
     location.kind === "words"
       ? t("reader.toWordList")

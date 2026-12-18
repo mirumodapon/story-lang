@@ -14,6 +14,7 @@ export const APP_ROUTES: RouteObject[] = [
         element: <MainLayout />,
         children: [
           { index: true, element: <LibraryPage /> },
+          { path: "archive", element: <LibraryPage shelf="archived" /> },
           { path: "settings", element: <SettingsPage /> },
         ],
       },

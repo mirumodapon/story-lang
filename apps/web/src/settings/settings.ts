@@ -16,6 +16,8 @@ export interface ReadingProgress {
   readonly chapterCount: number;
   /** Where the reader stopped inside `chapterIndex`. */
   readonly position?: ReadingPosition;
+  /** How much of the story has been read, 0 to 100, as last worked out by the reader. */
+  readonly percent?: number;
 }
 
 export interface Settings {
@@ -23,6 +25,8 @@ export interface Settings {
   readonly colorByPartOfSpeech: boolean;
   readonly readingMode: ReadingMode;
   readonly progress: Readonly<Record<string, ReadingProgress>>;
+  /** Ids of stories moved off the main shelf, most recently archived first. */
+  readonly archived: readonly string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   colorByPartOfSpeech: true,
   readingMode: "paged",
   progress: {},
+  archived: [],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -57,6 +62,15 @@ function readPosition(value: unknown): ReadingPosition | undefined {
   return { blockIndex, offsetPx };
 }
 
+function readPercent(value: unknown): number | undefined {
+  return isCount(value) && value <= 100 ? value : undefined;
+}
+
+function readArchived(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
+}
+
 function readProgress(value: unknown): Record<string, ReadingProgress> {
   if (!isRecord(value)) return {};
   const progress: Record<string, ReadingProgress> = {};
@@ -65,10 +79,13 @@ function readProgress(value: unknown): Record<string, ReadingProgress> {
     const { chapterIndex, chapterCount } = entry;
     if (isCount(chapterIndex) && isCount(chapterCount) && chapterIndex <= chapterCount) {
       const position = readPosition(entry["position"]);
-      progress[storyId] =
-        position === undefined
-          ? { chapterIndex, chapterCount }
-          : { chapterIndex, chapterCount, position };
+      const percent = readPercent(entry["percent"]);
+      progress[storyId] = {
+        chapterIndex,
+        chapterCount,
+        ...(position === undefined ? {} : { position }),
+        ...(percent === undefined ? {} : { percent }),
+      };
     }
   }
   return progress;
@@ -86,5 +103,6 @@ export function readSettings(value: unknown): Settings {
       ? value["readingMode"]
       : DEFAULT_SETTINGS.readingMode,
     progress: readProgress(value["progress"]),
+    archived: readArchived(value["archived"]),
   };
 }

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,20 +53,29 @@ describe("downloading stories for offline reading", () => {
       </SettingsProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: "下載 小狐狸與月亮 以便離線閱讀" }));
+    const choose = async (item: string): Promise<void> => {
+      await user.click(await screen.findByRole("button", { name: "小狐狸與月亮 的選項" }));
+      await user.click(await screen.findByRole("menuitem", { name: item }));
+    };
 
-    const remove = await screen.findByRole("button", { name: "移除 小狐狸與月亮 的下載" });
-    expect(screen.getByRole("link", { name: /小狐狸與月亮/ }).textContent).toContain("已下載");
+    await choose("下載到這台裝置");
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: /小狐狸與月亮/ }).textContent).toContain("已下載"),
+    );
 
     confirmAnswer = false;
-    await user.click(remove);
-    expect(screen.getByRole("button", { name: "移除 小狐狸與月亮 的下載" })).toBeTruthy();
+    await choose("移除下載");
+    expect(screen.getByRole("link", { name: /小狐狸與月亮/ }).textContent).toContain("已下載");
 
     confirmAnswer = true;
-    await user.click(remove);
-    expect(
-      await screen.findByRole("button", { name: "下載 小狐狸與月亮 以便離線閱讀" }),
-    ).toBeTruthy();
+    await choose("移除下載");
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: /小狐狸與月亮/ }).textContent).not.toContain(
+        "已下載",
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "小狐狸與月亮 的選項" }));
+    expect(screen.getByRole("menuitem", { name: "下載到這台裝置" })).toBeTruthy();
   });
 
   it("explains that a story must be downloaded when it cannot be fetched offline", async () => {

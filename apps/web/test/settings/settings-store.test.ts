@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  withArchived,
   withProgress,
   withReadingPosition,
   withTheme,
@@ -51,12 +52,26 @@ describe("createSettingsStore", () => {
 });
 
 describe("story cleanup actions", () => {
+  it("archives the newest first and unarchives without touching others", () => {
+    const store = createSettingsStore(new MemoryStorage());
+
+    store.update(withArchived("fox", true));
+    store.update(withArchived("owl", true));
+    store.update(withArchived("fox", true));
+    expect(store.getSnapshot().archived).toEqual(["owl", "fox"]);
+
+    store.update(withArchived("owl", false));
+    expect(store.getSnapshot().archived).toEqual(["fox"]);
+  });
+
   it("forgets a deleted story's progress", () => {
     const store = createSettingsStore(new MemoryStorage());
     store.update(withProgress("fox", 1, 2));
+    store.update(withArchived("fox", true));
 
     store.update(withoutStory("fox"));
 
+    expect(store.getSnapshot().archived).toEqual([]);
     expect(store.getSnapshot().progress).toEqual({});
   });
 

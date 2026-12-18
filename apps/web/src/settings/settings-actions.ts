@@ -46,9 +46,28 @@ export function withReadingPosition(
   };
 }
 
+export function withReadingPercent(storyId: string, percent: number) {
+  return (settings: Settings): Settings => {
+    const current = settings.progress[storyId];
+    if (current === undefined || current.percent === percent) return settings;
+    return {
+      ...settings,
+      progress: { ...settings.progress, [storyId]: { ...current, percent } },
+    };
+  };
+}
+
+export function withArchived(storyId: string, isArchived: boolean) {
+  return (settings: Settings): Settings => {
+    if (settings.archived.includes(storyId) === isArchived) return settings;
+    const others = settings.archived.filter((id) => id !== storyId);
+    return { ...settings, archived: isArchived ? [storyId, ...others] : others };
+  };
+}
+
 export function withoutStory(storyId: string) {
   return (settings: Settings): Settings => {
     const { [storyId]: _progress, ...progress } = settings.progress;
-    return { ...settings, progress };
+    return { ...settings, progress, archived: settings.archived.filter((id) => id !== storyId) };
   };
 }
