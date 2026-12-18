@@ -84,7 +84,7 @@ STORIES_DIR=/home/miru/ai-story/main/stories pnpm dev
 `pnpm build` 產生的 `apps/web/dist` 可以放到任何靜態網站主機。
 
 - **子路徑**：網站不在網域根目錄時，用 `BASE_PATH` 指定，例如 GitHub Pages 的專案頁面：`BASE_PATH=/ai-story/ pnpm build`
-- **重新整理深層網址**：網址像 `/read/little-fox-moon/2` 這樣由前端路由處理。安裝過 Service Worker 之後會自動處理；第一次造訪時，主機需要把找不到的路徑導向 `index.html`（Netlify 的 `_redirects`、Cloudflare Pages 和 Vercel 的 SPA 設定；GitHub Pages 可以把 `index.html` 複製成 `404.html`）
+- **不需要改寫規則**：網址用 hash 記錄頁面，例如 `/#/read/little-fox-moon/2`，任何靜態主機重新整理都不會 404。舊的 `/read/...` 形式連結打開時會自動轉成 hash 形式（主機仍需能回傳 `index.html` 才轉得到）
 
 ## 專案結構
 

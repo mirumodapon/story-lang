@@ -13,7 +13,7 @@ import { createDownloadManager, type DownloadManager } from "./offline/download-
 import { createStoryDownloads } from "./offline/story-downloads";
 import { UpdatePrompt } from "./pwa/update-prompt";
 import { createAppRouter } from "./router";
-import { isStandaloneDisplay, restoredLaunchPath } from "./session/launch-path";
+import { isStandaloneDisplay, launchUrl } from "./session/launch-path";
 import { SessionProvider } from "./session/session-context";
 import { loadSession } from "./session/session-state";
 import { SettingsProvider } from "./settings/settings-context";
@@ -36,15 +36,16 @@ const library = createStoryLibrary(
 );
 void library.load();
 const session = loadSession(window.localStorage);
-const launchPath = restoredLaunchPath(
+const startUrl = launchUrl(
   {
     basename: import.meta.env.BASE_URL,
-    currentPath: window.location.pathname,
+    pathname: window.location.pathname,
+    hash: window.location.hash,
     isStandalone: isStandaloneDisplay(),
   },
   session?.path,
 );
-if (launchPath !== undefined) window.history.replaceState(null, "", launchPath);
+if (startUrl !== undefined) window.history.replaceState(null, "", startUrl);
 const downloads: DownloadManager | undefined =
   "caches" in window
     ? createDownloadManager(
@@ -56,7 +57,7 @@ const downloads: DownloadManager | undefined =
       )
     : undefined;
 void downloads?.refresh();
-const router = createAppRouter(import.meta.env.BASE_URL);
+const router = createAppRouter();
 
 createRoot(root).render(
   <StrictMode>
