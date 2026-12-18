@@ -16,7 +16,7 @@ describe("groupWords", () => {
       { entryId: "removed", count: 1, firstChapterIndex: 0, originals: ["x"] },
     ];
 
-    const groups = groupWords(entries, usages);
+    const groups = groupWords(entries, usages, "en");
 
     expect(
       groups.map((group) => [group.partOfSpeech, group.items.map((item) => item.entry.id)]),
@@ -24,5 +24,42 @@ describe("groupWords", () => {
       ["noun", ["moon"]],
       ["verb", ["run"]],
     ]);
+  });
+
+  it("sorts each group alphabetically, ignoring case", () => {
+    const entries = ["river", "Moon", "apple", "look up"].map((target) =>
+      vocabularyEntry({ id: target, target, partOfSpeech: "noun" }),
+    );
+    const usages = entries.map((entry) => ({
+      entryId: entry.id,
+      count: 1,
+      firstChapterIndex: 0,
+      originals: [entry.id],
+    }));
+
+    const [nouns] = groupWords(entries, usages, "en");
+
+    expect(nouns?.items.map((item) => item.entry.target)).toEqual([
+      "apple",
+      "look up",
+      "Moon",
+      "river",
+    ]);
+  });
+
+  it("uses the order of the target language, such as kana order for Japanese", () => {
+    const entries = ["ねこ", "かさ", "あめ"].map((target) =>
+      vocabularyEntry({ id: target, target, partOfSpeech: "noun" }),
+    );
+    const usages = entries.map((entry) => ({
+      entryId: entry.id,
+      count: 1,
+      firstChapterIndex: 0,
+      originals: [entry.id],
+    }));
+
+    const [nouns] = groupWords(entries, usages, "ja");
+
+    expect(nouns?.items.map((item) => item.entry.target)).toEqual(["あめ", "かさ", "ねこ"]);
   });
 });

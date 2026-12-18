@@ -178,7 +178,11 @@ function StoryReader({
             {chapter === undefined || location.kind !== "chapter" ? (
               <WordList
                 storyId={story.id}
-                groups={groupWords(entries, collectVocabularyUsage(document))}
+                groups={groupWords(
+                  entries,
+                  collectVocabularyUsage(document),
+                  config.targetLanguage,
+                )}
                 chapters={document.chapters}
                 storyTitle={config.title}
                 notes={config.notes}
