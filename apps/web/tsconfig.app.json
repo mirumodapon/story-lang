@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": ".tsbuild/app",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  },
+  "include": ["src", "test"],
+  "references": [
+    {
+      "path": "../../packages/story-schema"
+    },
+    {
+      "path": "../../packages/story-parser"
+    },
+    {
+      "path": "../../packages/replacer"
+    }
+  ],
+  "exclude": ["test/vite"]
+}

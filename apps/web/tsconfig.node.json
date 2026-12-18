@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": ".tsbuild/node",
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vitest.config.ts", "vite", "test/vite"],
+  "references": [
+    {
+      "path": "../../packages/story-schema"
+    }
+  ]
+}
