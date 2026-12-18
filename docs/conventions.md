@@ -212,9 +212,17 @@ Refs: spec §4.3
 - 合併回 `main` 前，在分支上再執行一次 `pnpm check` 和 `pnpm build`
 - Commit 訊息的格式和「不加 `Co-Authored-By`」由撰寫者自行確認
 
-### 4.3 CI（平台待定）
+### 4.3 CI（GitHub Actions）
 
-每次推送都跑：`pnpm install --frozen-lockfile` → `pnpm check` → `pnpm build` → gitleaks。
+`.github/workflows/ci.yml` 在每次推送和 pull request 時執行：
+
+| job              | 步驟                                                           |
+| ---------------- | -------------------------------------------------------------- |
+| Check and build  | `pnpm install --frozen-lockfile` → `pnpm check` → `pnpm build` |
+| Scan for secrets | gitleaks 掃描完整歷史                                          |
+
+- CI 上的 `stories/` 是空的，建置出來的網站沒有內建故事；這是預期行為
+- repo 若放在組織帳號下，gitleaks 需要在 secrets 設定 `GITLEAKS_LICENSE`；個人帳號不需要
 
 ---
 
