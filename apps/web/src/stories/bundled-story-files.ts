@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import type { StoryFiles } from "./story-entry";
 
 export type Fetcher = (url: string) => Promise<Response>;
@@ -11,7 +12,12 @@ export function bundledStoryFiles(baseUrl: string, storyId: string, fetcher: Fet
   return {
     fileUrl: (path) => folderUrl + encodePath(path),
     async readFile(path) {
-      const response = await fetcher(folderUrl + encodePath(path));
+      let response: Response;
+      try {
+        response = await fetcher(folderUrl + encodePath(path));
+      } catch {
+        throw new Error(t("reader.notDownloaded"));
+      }
       if (!response.ok) return undefined;
       return new Uint8Array(await response.arrayBuffer());
     },

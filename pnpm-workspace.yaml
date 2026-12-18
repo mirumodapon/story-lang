@@ -18,6 +18,8 @@ catalog:
   tailwindcss: ^4.3.5
   vite: ^8.4.4
   vite-plugin-pwa: ^2.0.0
+  workbox-precaching: ^7.4.1
+  workbox-routing: ^7.4.1
   workbox-window: ^7.4.1
   fflate: ^0.8.4
   happy-dom: ^21.0.4

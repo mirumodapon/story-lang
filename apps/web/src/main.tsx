@@ -6,6 +6,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 
+import { bundledStories } from "virtual:bundled-stories";
+
+import { DownloadProvider } from "./offline/download-context";
+import { createDownloadManager, type DownloadManager } from "./offline/download-manager";
+import { createStoryDownloads } from "./offline/story-downloads";
 import { UpdatePrompt } from "./pwa/update-prompt";
 import { createAppRouter } from "./router";
 import { isStandaloneDisplay, restoredLaunchPath } from "./session/launch-path";
@@ -40,6 +45,17 @@ const launchPath = restoredLaunchPath(
   session?.path,
 );
 if (launchPath !== undefined) window.history.replaceState(null, "", launchPath);
+const downloads: DownloadManager | undefined =
+  "caches" in window
+    ? createDownloadManager(
+        createStoryDownloads(window.caches, import.meta.env.BASE_URL, (url) =>
+          fetch(url, { cache: "no-cache" }),
+        ),
+        bundledStories,
+        () => void navigator.storage?.persist?.(),
+      )
+    : undefined;
+void downloads?.refresh();
 const router = createAppRouter(import.meta.env.BASE_URL);
 
 createRoot(root).render(
@@ -47,7 +63,13 @@ createRoot(root).render(
     <SettingsProvider store={settingsStore}>
       <StoryLibraryProvider library={library}>
         <SessionProvider options={{ storage: window.localStorage, restored: session }}>
-          <RouterProvider router={router} />
+          {downloads === undefined ? (
+            <RouterProvider router={router} />
+          ) : (
+            <DownloadProvider manager={downloads}>
+              <RouterProvider router={router} />
+            </DownloadProvider>
+          )}
         </SessionProvider>
         <UpdatePrompt />
       </StoryLibraryProvider>

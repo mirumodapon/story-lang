@@ -18,5 +18,5 @@
       "path": "../../packages/replacer"
     }
   ],
-  "exclude": ["test/vite"]
+  "exclude": ["test/vite", "src/sw.ts"]
 }

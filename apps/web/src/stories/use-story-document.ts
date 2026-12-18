@@ -32,7 +32,7 @@ export function useStoryDocument(story: StoryEntry): StoryDocumentState {
         setLoaded({ story, state: { status: "ready", document: result.document } });
       },
       (error: unknown) => {
-        if (isCurrent) setLoaded({ story, state: { status: "failed", reason: String(error) } });
+        if (isCurrent) setLoaded({ story, state: { status: "failed", reason: error instanceof Error ? error.message : String(error) } });
       },
     );
     return () => {

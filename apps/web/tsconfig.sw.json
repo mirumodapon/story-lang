@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": ".tsbuild/sw",
+    "lib": ["es2024", "webworker"],
+    "types": []
+  },
+  "include": ["src/sw.ts", "src/offline/story-downloads.ts"]
+}

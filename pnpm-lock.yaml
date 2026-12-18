@@ -252,6 +252,12 @@ catalogs:
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
+    workbox-precaching:
+      specifier: ^7.4.1
+      version: 7.4.1
+    workbox-routing:
+      specifier: ^7.4.1
+      version: 7.4.1
     workbox-window:
       specifier: ^7.4.1
       version: 7.4.1
@@ -299,6 +305,12 @@ importers:
       react-router:
         specifier: 'catalog:'
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      workbox-precaching:
+        specifier: 'catalog:'
+        version: 7.4.1
+      workbox-routing:
+        specifier: 'catalog:'
+        version: 7.4.1
       workbox-window:
         specifier: 'catalog:'
         version: 7.4.1
