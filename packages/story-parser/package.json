@@ -9,6 +9,7 @@
   "dependencies": {
     "@ai-story/story-schema": "workspace:*",
     "fflate": "catalog:",
+    "markdown-it": "catalog:",
     "marked": "catalog:"
   },
   "devDependencies": {
