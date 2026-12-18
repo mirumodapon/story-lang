@@ -30,3 +30,19 @@ export function withVocabularyEnabled(storyId: string, flags: Readonly<Record<st
     },
   });
 }
+
+export function withoutVocabularyOverrides(storyId: string) {
+  return (settings: Settings): Settings => {
+    if (!(storyId in settings.vocabularyOverrides)) return settings;
+    const { [storyId]: _removed, ...rest } = settings.vocabularyOverrides;
+    return { ...settings, vocabularyOverrides: rest };
+  };
+}
+
+export function withoutStory(storyId: string) {
+  return (settings: Settings): Settings => {
+    const { [storyId]: _overrides, ...vocabularyOverrides } = settings.vocabularyOverrides;
+    const { [storyId]: _progress, ...progress } = settings.progress;
+    return { ...settings, vocabularyOverrides, progress };
+  };
+}
