@@ -250,7 +250,7 @@ export function PagedChapter({
           onLoadCapture={() => measureRef.current()}
         >
           {view.section === 0 ? (
-            <h1 className="mb-10 text-[1.95rem] leading-tight font-semibold">{title}</h1>
+            <h1 className="mb-10 text-title leading-tight font-semibold">{title}</h1>
           ) : null}
           <div ref={blocksRef} className="space-y-[1em]">
             <BlockContent blocks={section?.blocks ?? []} targetLanguage={targetLanguage} />

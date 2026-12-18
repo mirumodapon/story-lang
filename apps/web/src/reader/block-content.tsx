@@ -3,10 +3,10 @@ import type { Block } from "@ai-story/story-schema";
 import { InlineContent } from "./inline-content";
 
 const HEADING_CLASSES = {
-  1: "text-[1.95rem] leading-tight font-semibold",
-  2: "text-[1.56rem] leading-snug font-semibold",
-  3: "text-[1.25rem] font-semibold",
-  4: "text-[1.25rem] font-medium",
+  1: "text-title leading-tight font-semibold",
+  2: "text-heading leading-snug font-semibold",
+  3: "text-subheading font-semibold",
+  4: "text-subheading font-medium",
   5: "text-base font-semibold",
   6: "text-base font-medium",
 } as const;

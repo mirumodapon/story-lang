@@ -13,7 +13,7 @@ export function SettingsSection({
 }) {
   return (
     <section aria-labelledby={id} className="border-t border-[var(--color-line)] py-10">
-      <h2 id={id} className="font-serif text-[1.56rem] leading-snug">
+      <h2 id={id} className="font-serif text-heading leading-snug">
         {title}
       </h2>
       {description === undefined ? null : (

@@ -28,7 +28,7 @@ export function EndPage({
   return (
     <section aria-labelledby="end-title" className="py-6 text-center sm:py-12">
       <p className="text-sm font-semibold tracking-wide text-primary">{t("end.eyebrow")}</p>
-      <h1 id="end-title" className="mt-3 font-serif text-[2.44rem] leading-tight">
+      <h1 id="end-title" className="mt-3 font-serif text-display leading-tight">
         {title}
       </h1>
       <p className="mx-auto mt-6 max-w-prose text-base-content/80">

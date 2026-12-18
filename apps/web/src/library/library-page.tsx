@@ -55,7 +55,7 @@ function DemoSentence() {
   return (
     <WordDetailsProvider entries={DEMO_ENTRIES} targetLanguage="en">
       <p
-        className="font-serif text-[1.95rem] leading-snug text-base-content sm:text-[2.44rem]"
+        className="font-serif text-title leading-snug text-base-content sm:text-display"
         lang="zh-TW"
       >
         {before}
@@ -243,7 +243,7 @@ function StoryRow({
         to={readerPath(story.id)}
         className="group -mx-4 block rounded-box py-5 ps-4 pe-10 hover:bg-base-200 focus-visible:bg-base-200"
       >
-        <span className="block font-serif text-[1.56rem] leading-snug text-base-content decoration-primary decoration-2 underline-offset-4 group-hover:underline">
+        <span className="block font-serif text-heading leading-snug text-base-content decoration-primary decoration-2 underline-offset-4 group-hover:underline">
           {config.title}
         </span>
         {config.description === undefined ? null : (

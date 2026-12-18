@@ -149,6 +149,14 @@
     sans-serif;
   --text-story: 1.25rem;
   --text-story--line-height: 1.9;
+  --text-display: 2.44rem;
+  --text-display--line-height: 1.2;
+  --text-title: 1.95rem;
+  --text-title--line-height: 1.25;
+  --text-heading: 1.56rem;
+  --text-heading--line-height: 1.375;
+  --text-subheading: 1.25rem;
+  --text-subheading--line-height: 1.5;
 }
 
 @layer base {
@@ -156,8 +164,24 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Phones get a tighter type scale; nothing goes below 12px. Spacing stays in rem, so touch
+     targets keep their size. */
+  @media (width < 40rem) {
+    :root {
+      --text-display: 1.75rem;
+      --text-title: 1.5rem;
+      --text-heading: 1.25rem;
+      --text-subheading: 1.0625rem;
+      --text-story: 1.125rem;
+      --text-lg: 1.0625rem;
+      --text-base: 0.9375rem;
+      --text-sm: 0.8125rem;
+      --text-xs: 0.75rem;
+    }
+  }
+
   body {
-    @apply bg-base-100 text-base-content font-sans antialiased;
+    @apply bg-base-100 text-base-content font-sans text-base antialiased;
   }
 
   :focus-visible {
@@ -262,7 +286,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.125rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
     -webkit-tap-highlight-color: transparent;
   }

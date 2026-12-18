@@ -218,7 +218,7 @@ function StoryReader({
               />
             ) : (
               <article lang={config.sourceLanguage}>
-                <h1 className="mb-10 text-[1.95rem] leading-tight font-semibold">
+                <h1 className="mb-10 text-title leading-tight font-semibold">
                   {chapterTitle(document.chapters, location.index, config.title)}
                 </h1>
                 <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>

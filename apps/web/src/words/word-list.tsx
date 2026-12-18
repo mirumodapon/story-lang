@@ -76,7 +76,7 @@ export function WordList({
 
   return (
     <section aria-labelledby="word-list-title">
-      <h1 id="word-list-title" className="font-serif text-[1.95rem] leading-tight font-semibold">
+      <h1 id="word-list-title" className="font-serif text-title leading-tight font-semibold">
         {t("words.title")}
       </h1>
 
