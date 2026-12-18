@@ -62,6 +62,7 @@ export function memoryCatalog(
 ): StoryCatalog {
   return {
     stories: stories.map((story) => story.entry),
+    isLoading: false,
     filesFor: (entry) => {
       const match = stories.find((story) => story.entry.id === entry.id);
       if (match === undefined) throw new Error(`unknown story ${entry.id}`);

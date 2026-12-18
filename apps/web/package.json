@@ -26,6 +26,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "daisyui": "catalog:",
+    "fake-indexeddb": "catalog:",
     "fflate": "catalog:",
     "happy-dom": "catalog:",
     "tailwindcss": "catalog:",

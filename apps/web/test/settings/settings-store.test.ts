@@ -4,6 +4,8 @@ import {
   withProgress,
   withTheme,
   withVocabularyEnabled,
+  withoutStory,
+  withoutVocabularyOverrides,
 } from "../../src/settings/settings-actions";
 import { SETTINGS_STORAGE_KEY, createSettingsStore } from "../../src/settings/settings-store";
 import { MemoryStorage } from "../support/memory-storage";
@@ -59,5 +61,28 @@ describe("createSettingsStore", () => {
       fox: { moon: false, river: true },
       cat: { neko: false },
     });
+  });
+});
+
+describe("story cleanup actions", () => {
+  it("resets one story's vocabulary switches and leaves others alone", () => {
+    const store = createSettingsStore(new MemoryStorage());
+    store.update(withVocabularyEnabled("fox", { moon: false }));
+    store.update(withVocabularyEnabled("cat", { neko: false }));
+
+    store.update(withoutVocabularyOverrides("fox"));
+
+    expect(store.getSnapshot().vocabularyOverrides).toEqual({ cat: { neko: false } });
+  });
+
+  it("forgets a deleted story's switches and progress", () => {
+    const store = createSettingsStore(new MemoryStorage());
+    store.update(withVocabularyEnabled("fox", { moon: false }));
+    store.update(withProgress("fox", 1, 2));
+
+    store.update(withoutStory("fox"));
+
+    expect(store.getSnapshot().vocabularyOverrides).toEqual({});
+    expect(store.getSnapshot().progress).toEqual({});
   });
 });

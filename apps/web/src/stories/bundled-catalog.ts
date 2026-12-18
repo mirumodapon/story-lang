@@ -12,6 +12,7 @@ export function createBundledCatalog(baseUrl: string, fetcher: Fetcher): StoryCa
   }));
   return {
     stories,
+    isLoading: false,
     filesFor: (story) => bundledStoryFiles(baseUrl, story.id, fetcher),
   };
 }
