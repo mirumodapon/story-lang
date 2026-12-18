@@ -100,7 +100,13 @@ export function LibraryPage() {
   const { progress } = useSettings();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 pt-10 pb-24">
+    <main className="mx-auto max-w-3xl px-6 pt-6 pb-24">
+      <nav className="flex h-12 items-center justify-between">
+        <p className="font-serif text-lg">{t("appName")}</p>
+        <Link to="/settings" className="btn btn-ghost btn-sm -me-3">
+          {t("nav.settings")}
+        </Link>
+      </nav>
       <section className="py-16 sm:py-24" aria-label={t("appName")}>
         <DemoSentence />
       </section>
