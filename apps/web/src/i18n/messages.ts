@@ -21,9 +21,22 @@ export const MESSAGES = {
   "library.empty":
     "還沒有故事。把故事資料夾放進專案的 stories/，重新建置網站；或到設定頁匯入一個故事資料夾。",
   "library.imported": "匯入",
+  "library.downloaded": "已下載",
+  "library.outdated": "有新版本",
+  "library.downloadFailed": "下載失敗，請確認網路連線",
+  "library.download": "下載 {title} 以便離線閱讀",
+  "library.update": "更新 {title} 的下載",
+  "library.removeDownload": "移除 {title} 的下載",
+  "library.downloading": "正在處理 {title} 的下載",
+  "library.downloadShort": "下載",
+  "library.updateShort": "更新",
+  "library.removeShort": "移除",
+  "library.downloadingShort": "處理中",
   "reader.loading": "正在打開故事……",
   "reader.notFound": "找不到這本故事。它可能已經被刪除，回書櫃看看。",
   "reader.loadFailed": "無法讀取這本故事：{reason}",
+  "reader.notDownloaded":
+    "這本故事還沒下載到這台裝置。連上網路就能閱讀；在書櫃按「下載」，之後就能離線閱讀。",
   "reader.emptyStory": "這本故事沒有內容。檢查原文檔案是否正確。",
   "reader.untitledChapter": "第 {number} 章",
   "reader.previous": "上一章",
@@ -99,7 +112,7 @@ export const MESSAGES = {
   "update.available": "有新版本。",
   "update.reload": "更新",
   "update.dismiss": "稍後",
-  "update.offlineReady": "已經可以離線閱讀。",
+  "update.offlineReady": "網站已經可以離線使用。想離線閱讀的故事，在書櫃按「下載」。",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES;

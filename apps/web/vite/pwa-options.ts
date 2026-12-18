@@ -4,6 +4,9 @@ const MAX_PRECACHED_FILE_BYTES = 20 * 1024 * 1024;
 
 export const PWA_OPTIONS: Partial<VitePWAOptions> = {
   registerType: "prompt",
+  strategies: "injectManifest",
+  srcDir: "src",
+  filename: "sw.ts",
   manifest: {
     name: "故事混讀",
     short_name: "故事混讀",
@@ -23,11 +26,13 @@ export const PWA_OPTIONS: Partial<VitePWAOptions> = {
       },
     ],
   },
-  workbox: {
-    globPatterns: ["**/*.{html,js,css,svg,png,jpg,jpeg,gif,webp,woff2,json,md,markdown,txt,epub}"],
-    globIgnores: ["**/literata-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+  injectManifest: {
+    globPatterns: ["**/*.{html,js,css,svg,png,woff2}"],
+    // Stories are cached only when the reader downloads them.
+    globIgnores: [
+      "stories/**",
+      "**/literata-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2",
+    ],
     maximumFileSizeToCacheInBytes: MAX_PRECACHED_FILE_BYTES,
-    navigateFallback: "index.html",
-    cleanupOutdatedCaches: true,
   },
 };

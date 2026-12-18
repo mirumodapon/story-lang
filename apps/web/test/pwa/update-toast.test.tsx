@@ -48,7 +48,7 @@ describe("UpdateToast", () => {
       />,
     );
 
-    expect(screen.getByRole("status").textContent).toContain("已經可以離線閱讀。");
+    expect(screen.getByRole("status").textContent).toContain("網站已經可以離線使用。");
     expect(screen.queryByRole("button", { name: "更新" })).toBeNull();
   });
 });

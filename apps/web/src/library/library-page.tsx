@@ -3,6 +3,8 @@ import { Link } from "react-router";
 
 import { languageName } from "../i18n/language-name";
 import { MESSAGES, t } from "../i18n/messages";
+import { useDownloads } from "../offline/download-context";
+import type { DownloadState } from "../offline/download-manager";
 import { CAN_HOVER_QUERY, useMediaQuery } from "../reader/use-media-query";
 import { readerPath } from "../reader/reader-location";
 import { VocabularyToken } from "../reader/vocabulary-token";
@@ -60,12 +62,76 @@ function progressLabel(progress: ReadingProgress | undefined): string {
   return t("library.reading", { chapter: progress.chapterIndex + 1 });
 }
 
+function downloadLabels(state: DownloadState | undefined): string[] {
+  if (state === undefined) return [];
+  if (state.kind === "failed") return [t("library.downloadFailed")];
+  if (state.status === "downloaded") return [t("library.downloaded")];
+  if (state.status === "outdated") return [t("library.outdated")];
+  return [];
+}
+
+function DownloadButton({
+  story,
+  state,
+}: {
+  readonly story: StoryEntry;
+  readonly state: DownloadState | undefined;
+}) {
+  const downloads = useDownloads();
+  if (downloads === null) return null;
+  const { title } = story.config;
+  const status = state?.status ?? "none";
+  if (state?.kind === "working") {
+    return (
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled
+        aria-label={t("library.downloading", { title })}
+      >
+        <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+        {t("library.downloadingShort")}
+      </button>
+    );
+  }
+  const [label, short, action] =
+    status === "downloaded"
+      ? [
+          t("library.removeDownload", { title }),
+          t("library.removeShort"),
+          () => downloads.manager.remove(story.id),
+        ]
+      : status === "outdated"
+        ? [
+            t("library.update", { title }),
+            t("library.updateShort"),
+            () => downloads.manager.download(story.id),
+          ]
+        : [
+            t("library.download", { title }),
+            t("library.downloadShort"),
+            () => downloads.manager.download(story.id),
+          ];
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost btn-sm"
+      aria-label={label}
+      onClick={() => void action()}
+    >
+      {short}
+    </button>
+  );
+}
+
 function StoryRow({
   story,
   progress,
+  download,
 }: {
   readonly story: StoryEntry;
   readonly progress: ReadingProgress | undefined;
+  readonly download: DownloadState | undefined;
 }) {
   const { config } = story;
   const details = [
@@ -75,13 +141,13 @@ function StoryRow({
     }),
     t("library.wordCount", { count: config.vocabulary.length }),
     progressLabel(progress),
-    ...(story.origin === "imported" ? [t("library.imported")] : []),
+    ...(story.origin === "imported" ? [t("library.imported")] : downloadLabels(download)),
   ];
   return (
-    <li>
+    <li className="flex items-center gap-2">
       <Link
         to={readerPath(story.id)}
-        className="group -mx-4 block rounded-box px-4 py-5 hover:bg-base-200 focus-visible:bg-base-200"
+        className="group -ms-4 block min-w-0 flex-1 rounded-box px-4 py-5 hover:bg-base-200 focus-visible:bg-base-200"
       >
         <span className="block font-serif text-[1.56rem] leading-snug text-base-content decoration-primary decoration-2 underline-offset-4 group-hover:underline">
           {config.title}
@@ -91,6 +157,7 @@ function StoryRow({
         )}
         <span className="mt-2 block text-sm text-base-content/65">{details.join("　")}</span>
       </Link>
+      {story.origin === "bundled" ? <DownloadButton story={story} state={download} /> : null}
     </li>
   );
 }
@@ -98,6 +165,7 @@ function StoryRow({
 export function LibraryPage() {
   const { stories } = useStoryCatalog();
   const { progress } = useSettings();
+  const downloads = useDownloads();
 
   return (
     <main className="mx-auto max-w-3xl px-6 pt-6 pb-24">
@@ -120,7 +188,12 @@ export function LibraryPage() {
         ) : (
           <ul className="mt-2 divide-y divide-[var(--color-line)]">
             {stories.map((story) => (
-              <StoryRow key={story.id} story={story} progress={progress[story.id]} />
+              <StoryRow
+                key={story.id}
+                story={story}
+                progress={progress[story.id]}
+                download={downloads?.snapshot[story.id]}
+              />
             ))}
           </ul>
         )}
