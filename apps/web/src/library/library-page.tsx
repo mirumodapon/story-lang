@@ -84,7 +84,8 @@ function DownloadButton({
   if (downloads === null) return null;
   const { title } = story.config;
   const status = state?.status ?? "none";
-  const className = "btn btn-ghost btn-square size-11 shrink-0";
+  const className =
+    "btn btn-ghost btn-circle btn-xs absolute top-3 right-0 text-base-content/55 before:absolute before:-inset-2 before:content-['']";
   if (state?.kind === "working") {
     return (
       <button
@@ -93,7 +94,7 @@ function DownloadButton({
         disabled
         aria-label={t("library.downloading", { title })}
       >
-        <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+        <span className="loading loading-spinner loading-xs" aria-hidden="true" />
       </button>
     );
   }
@@ -120,12 +121,12 @@ function DownloadButton({
   return (
     <button
       type="button"
-      className={`${className} ${status === "downloaded" ? "text-success" : ""}`}
+      className={`${className} ${status === "downloaded" ? "!text-success" : ""}`}
       aria-label={label}
       title={label}
       onClick={run}
     >
-      <ActionIcon className="size-6" stroke={1.75} aria-hidden="true" />
+      <ActionIcon className="size-4" stroke={2} aria-hidden="true" />
     </button>
   );
 }
@@ -152,10 +153,10 @@ function StoryRow({
     ...(story.origin === "imported" ? [t("library.imported")] : downloadLabels(download)),
   ];
   return (
-    <li className="flex items-center gap-2">
+    <li className="relative">
       <Link
         to={readerPath(story.id)}
-        className="group -ms-4 block min-w-0 flex-1 rounded-box px-4 py-5 hover:bg-base-200 focus-visible:bg-base-200"
+        className={`group -mx-4 block rounded-box px-4 py-5 hover:bg-base-200 focus-visible:bg-base-200 ${story.origin === "bundled" ? "pe-10" : ""}`}
       >
         <span className="block font-serif text-[1.56rem] leading-snug text-base-content decoration-primary decoration-2 underline-offset-4 group-hover:underline">
           {config.title}
