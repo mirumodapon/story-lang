@@ -54,7 +54,7 @@ stories/
 }
 ```
 
-完整欄位見 [docs/spec.md §3.2](docs/spec.md)。
+完整欄位見 [docs/spec.md §3.2](docs/spec.md)。想請 LLM 幫忙寫故事或產生設定檔，可以使用 [docs/llm-prompt.md](docs/llm-prompt.md) 的提示詞。
 
 - `stories/` 不受 git 追蹤（只追蹤 `.gitkeep`），故事內容留在自己的電腦上
 - 開發伺服器會監看 `stories/`，改了故事或設定檔會自動重新載入
