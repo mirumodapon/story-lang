@@ -31,7 +31,7 @@ describe("createStoryLibrary", () => {
     const library = createStoryLibrary(bundled, repository, objectUrls);
     const before = library.getSnapshot();
 
-    await library.load();
+    expect(await library.load()).toBe(true);
 
     expect(before.isLoading).toBe(true);
     expect(library.getSnapshot().isLoading).toBe(false);
@@ -81,5 +81,14 @@ describe("createStoryLibrary", () => {
 
     expect(library.getSnapshot().isLoading).toBe(false);
     expect(library.getSnapshot().stories).toHaveLength(1);
+  });
+
+  it("reports an incomplete list when imported stories cannot be read", async () => {
+    const repository = new MemoryStoryRepository();
+    repository.list = () => Promise.reject(new Error("blocked"));
+    const library = createStoryLibrary(bundled, repository, objectUrls);
+
+    expect(await library.load()).toBe(false);
+    expect(library.getSnapshot().stories.map((story) => story.id)).toEqual(["bundled"]);
   });
 });
