@@ -64,7 +64,6 @@ function StoryReader({
   useEffect(() => {
     if (progressValue === undefined) return;
     store.update(withProgress(story.id, progressValue, chapterCount));
-    window.scrollTo({ top: 0 });
   }, [store, story.id, progressValue, chapterCount]);
 
   if (state.status === "loading") return <StatusMessage>{t("reader.loading")}</StatusMessage>;
