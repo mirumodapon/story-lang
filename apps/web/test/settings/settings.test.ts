@@ -14,7 +14,8 @@ describe("readSettings", () => {
       colorByPartOfSpeech: false,
       vocabularyOverrides: { fox: { moon: false, river: "yes" }, broken: 3 },
       progress: {
-        fox: { chapterIndex: 2, chapterCount: 3 },
+        fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
+        owl: { chapterIndex: 0, chapterCount: 3, position: { blockIndex: -1, offsetPx: 0 } },
         past: { chapterIndex: 5, chapterCount: 3 },
         bad: { chapterIndex: -1, chapterCount: 3 },
       },
@@ -26,7 +27,10 @@ describe("readSettings", () => {
       theme: "ayu-dark",
       colorByPartOfSpeech: false,
       vocabularyOverrides: { fox: { moon: false } },
-      progress: { fox: { chapterIndex: 2, chapterCount: 3 } },
+      progress: {
+        fox: { chapterIndex: 2, chapterCount: 3, position: { blockIndex: 4, offsetPx: -20 } },
+        owl: { chapterIndex: 0, chapterCount: 3 },
+      },
     });
   });
 

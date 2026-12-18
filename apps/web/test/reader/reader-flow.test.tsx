@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_ROUTES } from "../../src/router";
 import { SettingsProvider } from "../../src/settings/settings-context";
@@ -107,6 +107,47 @@ describe("reading a story", () => {
     renderApp("/read/little-fox", store);
 
     expect(await screen.findByRole("heading", { level: 1, name: "第二章" })).toBeTruthy();
+  });
+
+  it("scrolls back to the paragraph where the reader stopped", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    const store = createSettingsStore(new MemoryStorage());
+    store.update((settings) => ({
+      ...settings,
+      progress: {
+        "little-fox": {
+          chapterIndex: 1,
+          chapterCount: 2,
+          position: { blockIndex: 0, offsetPx: -120 },
+        },
+      },
+    }));
+
+    renderApp("/read/little-fox", store);
+
+    await screen.findByRole("heading", { level: 1, name: "第二章" });
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 120));
+    scrollTo.mockRestore();
+  });
+
+  it("remembers the paragraph at the top of the screen when the app is hidden", async () => {
+    const { store } = renderApp("/read/little-fox/1");
+    const heading = await screen.findByRole("heading", { level: 1, name: "第一章" });
+    const paragraph = heading.closest("article")?.querySelector("p");
+    if (paragraph === null || paragraph === undefined) throw new Error("missing paragraph");
+    paragraph.getBoundingClientRect = () => ({ top: -40, bottom: 200 }) as DOMRect;
+
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+
+    expect(store.getSnapshot().progress["little-fox"]).toEqual({
+      chapterIndex: 0,
+      chapterCount: 2,
+      position: { blockIndex: 0, offsetPx: -40 },
+    });
   });
 
   it("explains when the story does not exist", async () => {

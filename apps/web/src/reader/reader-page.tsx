@@ -22,6 +22,7 @@ import {
   progressIndex,
   readerPath,
 } from "./reader-location";
+import { useReadingPosition } from "./use-reading-position";
 import { WordDetailsProvider } from "./word-details-context";
 
 function StatusMessage({ children }: { readonly children: string }) {
@@ -66,6 +67,8 @@ function StoryReader({
     if (progressValue === undefined) return;
     store.update(withProgress(story.id, progressValue, chapterCount));
   }, [store, story.id, progressValue, chapterCount]);
+
+  useReadingPosition(store, story.id, location?.kind === "chapter" ? location.index : undefined);
 
   if (state.status === "loading") return <StatusMessage>{t("reader.loading")}</StatusMessage>;
   if (state.status === "failed") {
