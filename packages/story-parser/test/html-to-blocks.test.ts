@@ -120,4 +120,33 @@ describe("htmlToBlocks", () => {
 
     expect(blocks).toEqual([]);
   });
+
+  it("turns page break comments and page break styles into page breaks", () => {
+    const blocks = convert(
+      [
+        "<p>一</p>",
+        "<!-- pagebreak -->",
+        "<p>二</p>",
+        "<!-- page-break -->",
+        "<!-- just a note -->",
+        '<div style="page-break-before: always"><p>三</p></div>',
+        '<p style="color: red; break-after: page">四</p>',
+        '<p style="break-before: avoid">五</p>',
+      ].join(""),
+    );
+
+    expect(blocks.map((block) => (block.type === "paragraph" ? block.children[0] : block))).toEqual(
+      [
+        { type: "text", value: "一" },
+        { type: "pageBreak" },
+        { type: "text", value: "二" },
+        { type: "pageBreak" },
+        { type: "pageBreak" },
+        { type: "text", value: "三" },
+        { type: "text", value: "四" },
+        { type: "pageBreak" },
+        { type: "text", value: "五" },
+      ],
+    );
+  });
 });

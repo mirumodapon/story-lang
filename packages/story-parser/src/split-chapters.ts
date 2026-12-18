@@ -18,7 +18,11 @@ function chapterHeadingLevel(blocks: readonly Block[]): number | undefined {
 }
 
 function isOnlyTitles(blocks: readonly Block[]): boolean {
-  return blocks.every((block) => block.type === "heading");
+  return blocks.every((block) => block.type === "heading" || block.type === "pageBreak");
+}
+
+function hasContent(blocks: readonly Block[]): boolean {
+  return blocks.some((block) => block.type !== "pageBreak");
 }
 
 function withoutLeadingTitle(blocks: readonly Block[]): { title: string; blocks: Block[] } {
@@ -31,7 +35,7 @@ export function splitChapters(blocks: readonly Block[]): Chapter[] {
   const level = chapterHeadingLevel(blocks);
   if (level === undefined) {
     const chapter = withoutLeadingTitle(blocks);
-    return chapter.blocks.length === 0 ? [] : [chapter];
+    return hasContent(chapter.blocks) ? [chapter] : [];
   }
 
   const chapters: Chapter[] = [];
@@ -55,7 +59,7 @@ export function splitChapters(blocks: readonly Block[]): Chapter[] {
 
   if (!isOnlyTitles(preface)) {
     const prefaceChapter = withoutLeadingTitle(preface);
-    if (prefaceChapter.blocks.length > 0) chapters.unshift(prefaceChapter);
+    if (hasContent(prefaceChapter.blocks)) chapters.unshift(prefaceChapter);
   }
   return chapters;
 }

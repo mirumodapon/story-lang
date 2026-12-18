@@ -55,4 +55,17 @@ describe("splitChapters", () => {
   it("returns no chapters for an empty document", () => {
     expect(splitChapters([])).toEqual([]);
   });
+
+  it("does not make a preface out of page breaks before the first chapter", () => {
+    const chapters = splitChapters([
+      { type: "pageBreak" },
+      heading(2, "一"),
+      paragraph("a"),
+      { type: "pageBreak" },
+      heading(2, "二"),
+      paragraph("b"),
+    ]);
+
+    expect(chapters.map((chapter) => chapter.title)).toEqual(["一", "二"]);
+  });
 });

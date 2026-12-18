@@ -8,6 +8,14 @@ export interface HtmlToBlocksOptions {
 
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
+const COMMENT_NODE = 8;
+
+const PAGE_BREAK_COMMENT = /^\s*page-?break\s*$/i;
+const PAGE_BREAK_BEFORE =
+  /(?:^|;)\s*(?:page-break-before\s*:\s*always|break-before\s*:\s*(?:page|left|right|recto|verso))/i;
+const PAGE_BREAK_AFTER =
+  /(?:^|;)\s*(?:page-break-after\s*:\s*always|break-after\s*:\s*(?:page|left|right|recto|verso))/i;
+const PAGE_BREAK: Block = { type: "pageBreak" };
 
 const INLINE_TAGS = new Set([
   "a",
@@ -121,6 +129,11 @@ class BlockConverter {
         run.push(child);
         continue;
       }
+      if (child.nodeType === COMMENT_NODE && PAGE_BREAK_COMMENT.test(child.textContent ?? "")) {
+        flush();
+        blocks.push(PAGE_BREAK);
+        continue;
+      }
       if (!isElement(child)) continue;
       const tag = tagOf(child);
       if (SKIPPED_TAGS.has(tag)) continue;
@@ -129,7 +142,10 @@ class BlockConverter {
         continue;
       }
       flush();
+      const style = child.getAttribute("style") ?? "";
+      if (PAGE_BREAK_BEFORE.test(style)) blocks.push(PAGE_BREAK);
       blocks.push(...this.blockElement(child, tag));
+      if (PAGE_BREAK_AFTER.test(style)) blocks.push(PAGE_BREAK);
     }
     flush();
     return blocks;

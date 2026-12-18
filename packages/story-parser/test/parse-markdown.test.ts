@@ -90,4 +90,14 @@ describe("parseMarkdown", () => {
     );
     expect(texts).toEqual(["中文", "English", "月亮", "moon"]);
   });
+
+  it("keeps page break comments between paragraphs", () => {
+    const document = parseMarkdown("第一頁\n\n<!-- pagebreak -->\n\n第二頁");
+
+    expect(document.chapters[0]?.blocks.map((block) => block.type)).toEqual([
+      "paragraph",
+      "pageBreak",
+      "paragraph",
+    ]);
+  });
 });
