@@ -22,7 +22,6 @@ catalog:
   fflate: ^0.8.4
   happy-dom: ^21.0.4
   markdown-it: ^15.1.0
-  marked: ^18.4.2
   "@types/node": ^24.0.0
   oxfmt: ^0.83.0
   oxlint: ^1.98.0
