@@ -42,5 +42,14 @@ export function useChromeVisibility(resetKey: string) {
     [canHover, resetKey],
   );
 
-  return { isVisible: canHover || !isHidden, onContentClick };
+  const toggle = useCallback(() => {
+    setHidden((current) => ({
+      key: resetKey,
+      isHidden: !(current.key === resetKey && current.isHidden),
+    }));
+  }, [resetKey]);
+
+  const hide = useCallback(() => setHidden({ key: resetKey, isHidden: true }), [resetKey]);
+
+  return { isVisible: canHover || !isHidden, canHover, onContentClick, toggle, hide };
 }

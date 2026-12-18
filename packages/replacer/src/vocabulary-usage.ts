@@ -39,6 +39,7 @@ function* blockInlines(blocks: readonly Block[]): Generator<Inline> {
       case "image":
       case "code":
       case "rule":
+      case "pageBreak":
         break;
     }
   }

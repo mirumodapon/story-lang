@@ -4,6 +4,8 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_ROUTES } from "../../src/router";
+import type { ReadingMode } from "../../src/settings/settings";
+import { withReadingMode } from "../../src/settings/settings-actions";
 import { SettingsProvider } from "../../src/settings/settings-context";
 import { createSettingsStore, type SettingsStore } from "../../src/settings/settings-store";
 import { StoryCatalogProvider, staticCatalogSource } from "../../src/stories/story-catalog-context";
@@ -23,7 +25,13 @@ const STORY_MARKDOWN = [
   "月亮跟著牠回家。",
 ].join("\n");
 
-function renderApp(path: string, store: SettingsStore = createSettingsStore(new MemoryStorage())) {
+function storeWith(readingMode: ReadingMode): SettingsStore {
+  const store = createSettingsStore(new MemoryStorage());
+  store.update(withReadingMode(readingMode));
+  return store;
+}
+
+function renderApp(path: string, store: SettingsStore = storeWith("scroll")) {
   installMatchMedia([]);
   const catalog = memoryCatalog([
     {
@@ -111,7 +119,7 @@ describe("reading a story", () => {
   });
 
   it("resumes at the saved chapter", async () => {
-    const store = createSettingsStore(new MemoryStorage());
+    const store = storeWith("scroll");
     store.update((settings) => ({
       ...settings,
       progress: { "little-fox": { chapterIndex: 1, chapterCount: 2 } },
@@ -124,7 +132,7 @@ describe("reading a story", () => {
 
   it("scrolls back to the paragraph where the reader stopped", async () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
-    const store = createSettingsStore(new MemoryStorage());
+    const store = storeWith("scroll");
     store.update((settings) => ({
       ...settings,
       progress: {

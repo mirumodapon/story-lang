@@ -32,7 +32,9 @@ export type Block =
     }
   | { readonly type: "image"; readonly src: string; readonly alt: string }
   | { readonly type: "code"; readonly value: string }
-  | { readonly type: "rule" };
+  | { readonly type: "rule" }
+  /** Where the author wants a new page in page-turning mode; invisible when scrolling. */
+  | { readonly type: "pageBreak" };
 
 export interface Chapter {
   readonly title: string;

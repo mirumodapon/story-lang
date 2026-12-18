@@ -1,6 +1,6 @@
 import { t, type MessageKey } from "../i18n/messages";
-import { THEME_PREFERENCES, type ThemePreference } from "../settings/settings";
-import { withColorByPartOfSpeech, withTheme } from "../settings/settings-actions";
+import { READING_MODES, THEME_PREFERENCES, type ThemePreference } from "../settings/settings";
+import { withColorByPartOfSpeech, withReadingMode, withTheme } from "../settings/settings-actions";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { SettingsSection } from "./settings-section";
 
@@ -12,7 +12,7 @@ const THEME_SWATCHES: Readonly<Record<ThemePreference, readonly string[]>> = {
 };
 
 export function AppearanceSettings() {
-  const { theme, colorByPartOfSpeech } = useSettings();
+  const { theme, colorByPartOfSpeech, readingMode } = useSettings();
   const store = useSettingsStore();
 
   return (
@@ -48,6 +48,32 @@ export function AppearanceSettings() {
                     style={{ background: color }}
                   />
                 ))}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-8">
+        <legend className="mb-3 text-sm font-semibold">{t("settings.readingMode")}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {READING_MODES.map((option) => (
+            <label
+              key={option}
+              className="flex cursor-pointer items-start gap-3 rounded-box border border-[var(--color-line)] px-4 py-3 has-[:checked]:border-primary"
+            >
+              <input
+                type="radio"
+                name="reading-mode"
+                className="radio radio-sm radio-primary mt-0.5"
+                checked={readingMode === option}
+                onChange={() => store.update(withReadingMode(option))}
+              />
+              <span>
+                <span className="block">{t(`settings.readingMode.${option}`)}</span>
+                <span className="block text-sm text-base-content/65">
+                  {t(`settings.readingMode.${option}Hint`)}
+                </span>
               </span>
             </label>
           ))}

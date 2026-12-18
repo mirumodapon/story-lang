@@ -48,6 +48,7 @@ function replaceInBlock(block: Block, matcher: VocabularyMatcher): Block {
     case "image":
     case "code":
     case "rule":
+    case "pageBreak":
       return block;
   }
 }

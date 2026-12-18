@@ -2,6 +2,10 @@ export const THEME_PREFERENCES = ["system", "ayu-light", "ayu-mirage", "ayu-dark
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
+export const READING_MODES = ["paged", "scroll"] as const;
+
+export type ReadingMode = (typeof READING_MODES)[number];
+
 export type VocabularyOverrides = Readonly<Record<string, Readonly<Record<string, boolean>>>>;
 
 export interface ReadingPosition {
@@ -19,6 +23,7 @@ export interface ReadingProgress {
 export interface Settings {
   readonly theme: ThemePreference;
   readonly colorByPartOfSpeech: boolean;
+  readonly readingMode: ReadingMode;
   readonly vocabularyOverrides: VocabularyOverrides;
   readonly progress: Readonly<Record<string, ReadingProgress>>;
 }
@@ -26,6 +31,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   colorByPartOfSpeech: true,
+  readingMode: "paged",
   vocabularyOverrides: {},
   progress: {},
 };
@@ -36,6 +42,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === "string" && (THEME_PREFERENCES as readonly string[]).includes(value);
+}
+
+function isReadingMode(value: unknown): value is ReadingMode {
+  return typeof value === "string" && (READING_MODES as readonly string[]).includes(value);
 }
 
 function readOverrides(value: unknown): VocabularyOverrides {
@@ -90,6 +100,9 @@ export function readSettings(value: unknown): Settings {
       typeof value["colorByPartOfSpeech"] === "boolean"
         ? value["colorByPartOfSpeech"]
         : DEFAULT_SETTINGS.colorByPartOfSpeech,
+    readingMode: isReadingMode(value["readingMode"])
+      ? value["readingMode"]
+      : DEFAULT_SETTINGS.readingMode,
     vocabularyOverrides: readOverrides(value["vocabularyOverrides"]),
     progress: readProgress(value["progress"]),
   };

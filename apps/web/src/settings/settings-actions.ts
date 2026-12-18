@@ -1,4 +1,4 @@
-import type { ReadingPosition, Settings, ThemePreference } from "./settings";
+import type { ReadingMode, ReadingPosition, Settings, ThemePreference } from "./settings";
 
 export function withTheme(theme: ThemePreference) {
   return (settings: Settings): Settings => ({ ...settings, theme });
@@ -6,6 +6,10 @@ export function withTheme(theme: ThemePreference) {
 
 export function withColorByPartOfSpeech(isEnabled: boolean) {
   return (settings: Settings): Settings => ({ ...settings, colorByPartOfSpeech: isEnabled });
+}
+
+export function withReadingMode(readingMode: ReadingMode) {
+  return (settings: Settings): Settings => ({ ...settings, readingMode });
 }
 
 export function withProgress(storyId: string, chapterIndex: number, chapterCount: number) {

@@ -5,6 +5,7 @@
 - 純前端，沒有後端，部署成靜態網站
 - PWA：可以安裝；在書櫃按「下載」的內建故事，以及匯入的故事，都能離線閱讀
 - 原文支援 `.md`、`.epub`、`.txt`
+- 預設像書一樣翻頁閱讀，也可以在設定頁改成捲動
 
 規格見 [docs/spec.md](docs/spec.md)，視覺設計見 [docs/design.md](docs/design.md)，開發規範見 [docs/conventions.md](docs/conventions.md)。
 
@@ -53,6 +54,8 @@ stories/
   "notes": ["英文名詞前面常加 the 或 a。"]
 }
 ```
+
+在 Markdown 裡單獨寫一行 `<!-- pagebreak -->`，翻頁模式就會從那裡開始新的一頁，適合一頁一段、一頁一張圖的小書；`.txt` 用換頁字元，`.epub` 用 CSS 的 `page-break-before: always`。
 
 完整欄位見 [docs/spec.md §3.2](docs/spec.md)。想請 LLM 幫忙寫故事或產生設定檔，可以使用 [docs/llm-prompt.md](docs/llm-prompt.md) 的提示詞。
 

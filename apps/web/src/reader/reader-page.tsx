@@ -1,11 +1,12 @@
 import { applyVocabulary, collectVocabularyUsage } from "@ai-story/replacer";
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 
 import { t } from "../i18n/messages";
 import { READING_BLOCKS_ATTRIBUTE } from "../session/page-scroll";
 import { effectiveVocabulary } from "../settings/effective-vocabulary";
-import { withProgress } from "../settings/settings-actions";
+import type { ReadingPosition } from "../settings/settings";
+import { withProgress, withReadingPosition } from "../settings/settings-actions";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { useStoryCatalog } from "../stories/story-catalog-context";
 import type { StoryEntry } from "../stories/story-entry";
@@ -16,7 +17,9 @@ import { BlockContent } from "./block-content";
 import { ChapterPager } from "./chapter-pager";
 import { chapterTitle } from "./chapter-title";
 import { ContentsDrawer } from "./contents-drawer";
+import { PagedChapter } from "./paged-chapter";
 import {
+  WORD_LIST_SEGMENT,
   locationFromProgress,
   parseReaderLocation,
   progressIndex,
@@ -70,8 +73,39 @@ function StoryReader({
     store.update(withProgress(story.id, progressValue, chapterCount));
   }, [store, story.id, progressValue, chapterCount]);
 
-  useReadingPosition(store, story.id, location?.kind === "chapter" ? location.index : undefined);
+  const chapterIndex = location?.kind === "chapter" ? location.index : undefined;
+  const isPaged = settings.readingMode === "paged" && chapterIndex !== undefined;
+  useReadingPosition(store, story.id, isPaged ? undefined : chapterIndex);
   const chrome = useChromeVisibility(segment ?? "");
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const startAtEnd =
+    typeof routerLocation.state === "object" &&
+    routerLocation.state !== null &&
+    "startAtEnd" in routerLocation.state &&
+    routerLocation.state.startAtEnd === true;
+  const [pageInfo, setPageInfo] = useState<{
+    key: string;
+    current: number;
+    total: number;
+  }>();
+
+  const onPageInfo = (info: { readonly current: number; readonly total: number }): void =>
+    setPageInfo({ key: segment ?? "", ...info });
+  const onPositionChange = (position: ReadingPosition): void => {
+    if (chapterIndex !== undefined) {
+      store.update(withReadingPosition(story.id, chapterIndex, position));
+    }
+  };
+  const onLeave = (direction: "previousChapter" | "nextChapter"): void => {
+    if (chapterIndex === undefined) return;
+    if (direction === "nextChapter") {
+      const isLast = chapterIndex === chapterCount - 1;
+      void navigate(readerPath(story.id, isLast ? WORD_LIST_SEGMENT : String(chapterIndex + 2)));
+    } else if (chapterIndex > 0) {
+      void navigate(readerPath(story.id, String(chapterIndex)), { state: { startAtEnd: true } });
+    }
+  };
 
   if (state.status === "loading") return <StatusMessage>{t("reader.loading")}</StatusMessage>;
   if (state.status === "failed") {
@@ -97,6 +131,15 @@ function StoryReader({
       ? t("reader.toWordList")
       : t("reader.progress", { current: location.index + 1, total: chapterCount });
   const chapter = location.kind === "chapter" ? document.chapters[location.index] : undefined;
+  const savedProgress = settings.progress[story.id];
+  const barLabel =
+    isPaged && location.kind === "chapter" && pageInfo?.key === (segment ?? "")
+      ? t("reader.pageProgress", {
+          chapter: location.index + 1,
+          current: pageInfo.current,
+          total: pageInfo.total,
+        })
+      : progressLabel;
 
   return (
     <WordDetailsProvider entries={entriesById} targetLanguage={config.targetLanguage}>
@@ -108,37 +151,63 @@ function StoryReader({
         onOpenContents={() => setIsContentsOpen(true)}
       />
 
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only shortcut; every toolbar action is also reachable by keyboard */}
-      <main className="px-6 pt-26 pb-32 sm:pt-30" onClick={chrome.onContentClick}>
-        <div className="mx-auto story-prose">
-          {chapter === undefined || location.kind !== "chapter" ? (
-            <WordList
-              storyId={story.id}
-              groups={groupWords(entries, collectVocabularyUsage(document))}
-              chapters={document.chapters}
-              storyTitle={config.title}
-              notes={config.notes}
-              targetLanguage={config.targetLanguage}
-            />
-          ) : (
-            <article lang={config.sourceLanguage}>
-              <h1 className="mb-10 text-[1.95rem] leading-tight font-semibold">
-                {chapterTitle(document.chapters, location.index, config.title)}
-              </h1>
-              <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>
-                <BlockContent blocks={chapter.blocks} targetLanguage={config.targetLanguage} />
-              </div>
-              <ChapterPager storyId={story.id} index={location.index} chapterCount={chapterCount} />
-            </article>
-          )}
-        </div>
-      </main>
+      {isPaged && chapter !== undefined && location.kind === "chapter" ? (
+        <main>
+          <PagedChapter
+            key={location.index}
+            title={chapterTitle(document.chapters, location.index, config.title)}
+            blocks={chapter.blocks}
+            sourceLanguage={config.sourceLanguage}
+            targetLanguage={config.targetLanguage}
+            initialPosition={
+              savedProgress?.chapterIndex === location.index ? savedProgress.position : undefined
+            }
+            startAtEnd={startAtEnd}
+            canHover={chrome.canHover}
+            onTurn={chrome.hide}
+            onToggleChrome={chrome.toggle}
+            onLeave={onLeave}
+            onPositionChange={onPositionChange}
+            onPageInfo={onPageInfo}
+          />
+        </main>
+      ) : (
+        /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only shortcut; every toolbar action is also reachable by keyboard */
+        <main className="px-6 pt-26 pb-32 sm:pt-30" onClick={chrome.onContentClick}>
+          <div className="mx-auto story-prose">
+            {chapter === undefined || location.kind !== "chapter" ? (
+              <WordList
+                storyId={story.id}
+                groups={groupWords(entries, collectVocabularyUsage(document))}
+                chapters={document.chapters}
+                storyTitle={config.title}
+                notes={config.notes}
+                targetLanguage={config.targetLanguage}
+              />
+            ) : (
+              <article lang={config.sourceLanguage}>
+                <h1 className="mb-10 text-[1.95rem] leading-tight font-semibold">
+                  {chapterTitle(document.chapters, location.index, config.title)}
+                </h1>
+                <div className="space-y-[1em]" {...{ [READING_BLOCKS_ATTRIBUTE]: "" }}>
+                  <BlockContent blocks={chapter.blocks} targetLanguage={config.targetLanguage} />
+                </div>
+                <ChapterPager
+                  storyId={story.id}
+                  index={location.index}
+                  chapterCount={chapterCount}
+                />
+              </article>
+            )}
+          </div>
+        </main>
+      )}
 
       <ReaderBottomBar
         storyId={story.id}
         location={location}
         chapterCount={chapterCount}
-        label={progressLabel}
+        label={barLabel}
         isVisible={chrome.isVisible}
         onOpenContents={() => setIsContentsOpen(true)}
       />
