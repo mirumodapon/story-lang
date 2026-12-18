@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="用夾著外語單字的故事書學語言。" />
+    <meta name="theme-color" content="#fcfcfc" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>故事混讀</title>
@@ -21,6 +22,10 @@
           theme = matchMedia("(prefers-color-scheme: dark)").matches ? "ayu-mirage" : "ayu-light";
         }
         document.documentElement.dataset.theme = theme;
+        const bars = { "ayu-light": "#f8f9fa", "ayu-mirage": "#1f2430", "ayu-dark": "#0d1017" };
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", bars[theme] ?? "#f8f9fa");
         document.documentElement.dataset.colorByPos = String(colorByPos);
       })();
     </script>
