@@ -5,7 +5,8 @@ import type { StoryCatalog, StoryCatalogSource } from "./story-catalog-context";
 import type { StoryEntry, StoryFiles } from "./story-entry";
 
 export interface StoryLibrary extends StoryCatalogSource {
-  load(): Promise<void>;
+  /** Resolves to false when the imported stories could not be read, so the list is incomplete. */
+  load(): Promise<boolean>;
   importedStories(): readonly ImportedStory[];
   save(story: ImportedStory): Promise<void>;
   remove(id: string): Promise<void>;
@@ -75,8 +76,10 @@ export function createStoryLibrary(
     async load() {
       try {
         publish(await repository.list());
+        return true;
       } catch {
         publish([]);
+        return false;
       }
     },
     async save(story) {

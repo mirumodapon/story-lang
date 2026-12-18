@@ -12,6 +12,8 @@ export interface StoryDownloads {
   status(story: DownloadableStory): Promise<DownloadStatus>;
   download(story: DownloadableStory): Promise<void>;
   remove(storyId: string): Promise<void>;
+  /** Deletes every downloaded story whose id is not in `keep`; resolves to the ids deleted. */
+  removeAllExcept(keep: ReadonlySet<string>): Promise<string[]>;
 }
 
 export type Fetcher = (url: string) => Promise<Response>;
@@ -84,5 +86,19 @@ export function createStoryDownloads(
     },
 
     remove,
+
+    async removeAllExcept(keep) {
+      const cache = await caches.open(STORY_DOWNLOAD_CACHE);
+      const root = new URL(`${baseUrl}stories/`, "http://x").pathname;
+      const stale = new Set<string>();
+      for (const key of await cache.keys()) {
+        const path = new URL(key.url, "http://x").pathname;
+        if (!path.startsWith(root)) continue;
+        const storyId = decodeURIComponent(path.slice(root.length).split("/")[0] ?? "");
+        if (storyId !== "" && !keep.has(storyId)) stale.add(storyId);
+      }
+      await Promise.all([...stale].map((storyId) => remove(storyId)));
+      return [...stale];
+    },
   };
 }

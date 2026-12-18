@@ -71,3 +71,17 @@ export function withoutStory(storyId: string) {
     return { ...settings, progress, archived: settings.archived.filter((id) => id !== storyId) };
   };
 }
+
+/** Drops progress and archive entries of stories that are no longer in the catalog. */
+export function withOnlyStories(storyIds: ReadonlySet<string>) {
+  return (settings: Settings): Settings => {
+    const progress = Object.fromEntries(
+      Object.entries(settings.progress).filter(([storyId]) => storyIds.has(storyId)),
+    );
+    const archived = settings.archived.filter((storyId) => storyIds.has(storyId));
+    const isUnchanged =
+      Object.keys(progress).length === Object.keys(settings.progress).length &&
+      archived.length === settings.archived.length;
+    return isUnchanged ? settings : { ...settings, progress, archived };
+  };
+}

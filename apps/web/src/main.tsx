@@ -22,6 +22,7 @@ import { createBundledCatalog } from "./stories/bundled-catalog";
 import { IndexedDbStoryRepository } from "./stories/indexed-db-story-repository";
 import { browserObjectUrls } from "./stories/load-story-document";
 import { createStoryLibrary } from "./stories/story-library";
+import { forgetRemovedStories } from "./stories/forget-removed-stories";
 import { StoryLibraryProvider } from "./stories/story-library-context";
 
 const root = document.getElementById("root");
@@ -34,7 +35,21 @@ const library = createStoryLibrary(
   new IndexedDbStoryRepository(window.indexedDB),
   browserObjectUrls,
 );
-void library.load();
+const storyDownloads =
+  "caches" in window
+    ? createStoryDownloads(window.caches, import.meta.env.BASE_URL, (url) =>
+        fetch(url, { cache: "no-cache" }),
+      )
+    : undefined;
+void library.load().then((isComplete) => {
+  if (!isComplete) return;
+  const storyIds = new Set(library.getSnapshot().stories.map((story) => story.id));
+  return forgetRemovedStories(storyIds, {
+    settings: settingsStore,
+    sessionStorage: window.localStorage,
+    downloads: storyDownloads,
+  });
+});
 const session = loadSession(window.localStorage);
 const startUrl = launchUrl(
   {
@@ -47,15 +62,13 @@ const startUrl = launchUrl(
 );
 if (startUrl !== undefined) window.history.replaceState(null, "", startUrl);
 const downloads: DownloadManager | undefined =
-  "caches" in window
-    ? createDownloadManager(
-        createStoryDownloads(window.caches, import.meta.env.BASE_URL, (url) =>
-          fetch(url, { cache: "no-cache" }),
-        ),
+  storyDownloads === undefined
+    ? undefined
+    : createDownloadManager(
+        storyDownloads,
         bundledStories,
         () => void navigator.storage?.persist?.(),
-      )
-    : undefined;
+      );
 void downloads?.refresh();
 const router = createAppRouter();
 
