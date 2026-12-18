@@ -158,8 +158,10 @@ function StoryReader({
 
 export function ReaderPage() {
   const { storyId, chapter } = useParams();
-  const { stories } = useStoryCatalog();
+  const { stories, isLoading } = useStoryCatalog();
   const story = stories.find((candidate) => candidate.id === storyId);
-  if (story === undefined) return <StatusMessage>{t("reader.notFound")}</StatusMessage>;
+  if (story === undefined) {
+    return <StatusMessage>{isLoading ? t("reader.loading") : t("reader.notFound")}</StatusMessage>;
+  }
   return <StoryReader key={story.id} story={story} segment={chapter} />;
 }

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { APP_ROUTES } from "../../src/router";
 import { SettingsProvider } from "../../src/settings/settings-context";
 import { createSettingsStore, type SettingsStore } from "../../src/settings/settings-store";
-import { StoryCatalogProvider } from "../../src/stories/story-catalog-context";
+import { StoryCatalogProvider, staticCatalogSource } from "../../src/stories/story-catalog-context";
 import { installMatchMedia } from "../support/fake-match-media";
 import { MemoryStorage } from "../support/memory-storage";
 import { memoryCatalog, memoryFiles, storyConfig } from "../support/story-fixtures";
@@ -34,7 +34,7 @@ function renderApp(path: string, store: SettingsStore = createSettingsStore(new 
   const router = createMemoryRouter(APP_ROUTES, { initialEntries: [path] });
   render(
     <SettingsProvider store={store}>
-      <StoryCatalogProvider catalog={catalog}>
+      <StoryCatalogProvider source={staticCatalogSource(catalog)}>
         <RouterProvider router={router} />
       </StoryCatalogProvider>
     </SettingsProvider>,

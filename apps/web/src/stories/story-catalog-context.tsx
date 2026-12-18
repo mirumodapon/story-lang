@@ -1,26 +1,36 @@
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use, useSyncExternalStore, type ReactNode } from "react";
 
 import type { StoryEntry, StoryFiles } from "./story-entry";
 
 export interface StoryCatalog {
   readonly stories: readonly StoryEntry[];
+  readonly isLoading: boolean;
   filesFor(story: StoryEntry): StoryFiles;
 }
 
-const StoryCatalogContext = createContext<StoryCatalog | null>(null);
+export interface StoryCatalogSource {
+  getSnapshot(): StoryCatalog;
+  subscribe(listener: () => void): () => void;
+}
+
+const StoryCatalogContext = createContext<StoryCatalogSource | null>(null);
+
+export function staticCatalogSource(catalog: StoryCatalog): StoryCatalogSource {
+  return { getSnapshot: () => catalog, subscribe: () => () => undefined };
+}
 
 export function StoryCatalogProvider({
-  catalog,
+  source,
   children,
 }: {
-  readonly catalog: StoryCatalog;
+  readonly source: StoryCatalogSource;
   readonly children: ReactNode;
 }) {
-  return <StoryCatalogContext value={catalog}>{children}</StoryCatalogContext>;
+  return <StoryCatalogContext value={source}>{children}</StoryCatalogContext>;
 }
 
 export function useStoryCatalog(): StoryCatalog {
-  const catalog = use(StoryCatalogContext);
-  if (catalog === null) throw new Error("useStoryCatalog must be used inside StoryCatalogProvider");
-  return catalog;
+  const source = use(StoryCatalogContext);
+  if (source === null) throw new Error("useStoryCatalog must be used inside StoryCatalogProvider");
+  return useSyncExternalStore(source.subscribe, source.getSnapshot);
 }
