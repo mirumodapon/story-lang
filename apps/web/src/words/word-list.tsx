@@ -1,10 +1,11 @@
-import type { Chapter } from "@ai-story/story-schema";
+import type { Chapter, VocabularyInline } from "@ai-story/story-schema";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { PART_OF_SPEECH_LABELS, t } from "../i18n/messages";
 import { chapterTitle } from "../reader/chapter-title";
 import { readerPath } from "../reader/reader-location";
+import { useWordDetails } from "../reader/word-details-context";
 import type { WordGroup, WordListItem } from "./word-groups";
 
 export interface WordListProps {
@@ -32,12 +33,26 @@ function WordRow({
   readonly onReveal: () => void;
 }) {
   const { entry, usage } = item;
+  const details = useWordDetails();
+  const token: VocabularyInline = {
+    type: "vocabulary",
+    entryId: entry.id,
+    original: usage.originals[0] ?? entry.match[0] ?? entry.target,
+    target: entry.target,
+    partOfSpeech: entry.partOfSpeech,
+  };
   return (
     <li className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(9rem,14rem)_1fr]">
       <div>
-        <p lang={targetLanguage} className="font-serif text-xl text-base-content">
+        <button
+          type="button"
+          lang={targetLanguage}
+          className="-mx-1 rounded-field px-1 text-left font-serif text-xl text-base-content decoration-primary decoration-2 underline-offset-4 hover:underline"
+          aria-haspopup="dialog"
+          onClick={(event) => details.activate(token, event.currentTarget)}
+        >
           {entry.target}
-        </p>
+        </button>
         {entry.reading === undefined ? null : (
           <p lang={targetLanguage} className="text-sm text-base-content/70">
             {entry.reading}
