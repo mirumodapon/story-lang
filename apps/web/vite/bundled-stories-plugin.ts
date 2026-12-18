@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,6 +24,15 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   ".webp": "image/webp",
 };
 
+async function folderRevision(directory: string, files: readonly string[]): Promise<string> {
+  const hash = createHash("sha256");
+  for (const file of files.toSorted()) {
+    hash.update(`${file}\0`);
+    hash.update(await readFile(path.join(directory, file)));
+  }
+  return hash.digest("hex").slice(0, 16);
+}
+
 function reportProblems(scan: StoryFolderScan, warn: (message: string) => void): void {
   for (const problem of scan.problems) warn(`[stories] skipped ${problem}`);
 }
@@ -42,7 +52,14 @@ export function bundledStories(storiesDirectory: string): Plugin {
       this.addWatchFile(root);
       const scan = await scanStoryFolders(root);
       reportProblems(scan, (message) => this.warn(message));
-      const manifest = scan.stories.map(({ id: storyId, config }) => ({ id: storyId, config }));
+      const manifest = await Promise.all(
+        scan.stories.map(async ({ id: storyId, config, files }) => ({
+          id: storyId,
+          config,
+          files,
+          revision: await folderRevision(path.join(root, storyId), files),
+        })),
+      );
       return `export const bundledStories = ${JSON.stringify(manifest)};`;
     },
 
