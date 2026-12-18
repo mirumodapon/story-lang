@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createHashRouter, type RouteObject } from "react-router";
 
 import { AppShell } from "./layout/app-shell";
 import { MainLayout } from "./layout/main-layout";
@@ -22,6 +22,7 @@ export const APP_ROUTES: RouteObject[] = [
   },
 ];
 
-export function createAppRouter(basename: string) {
-  return createBrowserRouter(APP_ROUTES, { basename });
+/** Routes live in the URL hash, so any static host serves every page without rewrite rules. */
+export function createAppRouter() {
+  return createHashRouter(APP_ROUTES);
 }
