@@ -13,6 +13,7 @@
     "@ai-story/story-parser": "workspace:*",
     "@ai-story/story-schema": "workspace:*",
     "@fontsource-variable/literata": "catalog:",
+    "@tabler/icons-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:",

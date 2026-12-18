@@ -186,6 +186,9 @@ catalogs:
     '@fontsource-variable/literata':
       specifier: ^5.3.1
       version: 5.3.1
+    '@tabler/icons-react':
+      specifier: ^3.59.0
+      version: 3.59.0
     '@tailwindcss/vite':
       specifier: ^4.3.5
       version: 4.3.5
@@ -296,6 +299,9 @@ importers:
       '@fontsource-variable/literata':
         specifier: 'catalog:'
         version: 5.3.1
+      '@tabler/icons-react':
+        specifier: 'catalog:'
+        version: 3.59.0(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1465,6 +1471,14 @@ packages:
     resolution: {integrity: sha512-YYcodNoko0rmfbnCZIy5m9TXIHNy1c5AxtQBANLZqvUQCVY5EmV4rZNQes15IIk/xJg9ISV0FVie4IzdWTOe8Q==}
     cpu: [x64]
     os: [win32]
+
+  '@tabler/icons-react@3.59.0':
+    resolution: {integrity: sha512-k/S/Zg63ev0F4OjJba7GmwYizExSORBFmE/iMf5ZJeQa8EycCoMOBWNBL8uxVDqBm2jOTY4qniOoRswVN+Cllw==}
+    peerDependencies:
+      react: '>= 16'
+
+  '@tabler/icons@3.59.0':
+    resolution: {integrity: sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -4031,6 +4045,13 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
+
+  '@tabler/icons-react@3.59.0(react@19.3.1)':
+    dependencies:
+      '@tabler/icons': 3.59.0
+      react: 19.3.1
+
+  '@tabler/icons@3.59.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:
