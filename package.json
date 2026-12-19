@@ -1,6 +1,7 @@
 {
   "name": "ai-story",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @ai-story/web dev",
