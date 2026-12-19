@@ -96,3 +96,7 @@ packages/replacer      在文件結構上套用抽換詞、統計單字使用
 stories/               故事資料夾（不受 git 追蹤）
 docs/                  規格、設計與開發規範
 ```
+
+## 授權
+
+[MIT](LICENSE) © 2026 Héloïse, Mirumo
