@@ -4,6 +4,7 @@ import {
   IconArchiveOff,
   IconDotsVertical,
   IconDownload,
+  IconInfoCircle,
   IconLoader2,
   IconRefresh,
   IconTrash,
@@ -20,12 +21,14 @@ import { CAN_HOVER_QUERY, useMediaQuery } from "../reader/use-media-query";
 import { readerPath } from "../reader/reader-location";
 import { VocabularyToken } from "../reader/vocabulary-token";
 import { WordDetailsProvider } from "../reader/word-details-context";
-import type { ReadingProgress } from "../settings/settings";
-import { withArchived } from "../settings/settings-actions";
+import type { LibrarySort, ReadingProgress } from "../settings/settings";
+import { withArchived, withLibrarySort } from "../settings/settings-actions";
 import { useSettings, useSettingsStore } from "../settings/settings-context";
 import { savedPercent } from "../reader/reading-percent";
 import { useStoryCatalog } from "../stories/story-catalog-context";
 import type { StoryEntry } from "../stories/story-entry";
+import { sortStories } from "./sort-stories";
+import { StoryInfoDialog } from "./story-info-dialog";
 
 const DEMO_ENTRY: VocabularyEntry = {
   id: "demo-moon",
@@ -200,18 +203,21 @@ function StoryMenu({
 function StoryRow({
   story,
   progress,
+  lastRead,
   download,
   isArchived,
   confirm,
 }: {
   readonly story: StoryEntry;
   readonly progress: ReadingProgress | undefined;
+  readonly lastRead: number | undefined;
   readonly download: DownloadState | undefined;
   readonly isArchived: boolean;
   readonly confirm: (message: string) => boolean;
 }) {
   const store = useSettingsStore();
   const downloads = useDownloads();
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
   const { config } = story;
   const percent = progress === undefined ? 0 : savedPercent(progress);
   const details = [
@@ -225,6 +231,7 @@ function StoryRow({
   ];
   const offline = downloadAction(story, download, downloads, confirm);
   const actions: MenuAction[] = [
+    { label: t("library.menuInfo"), icon: IconInfoCircle, run: () => setIsInfoOpen(true) },
     ...(offline === undefined ? [] : [offline]),
     isArchived
       ? {
@@ -258,6 +265,14 @@ function StoryRow({
         )}
       </Link>
       <StoryMenu title={config.title} actions={actions} />
+      {isInfoOpen ? (
+        <StoryInfoDialog
+          story={story}
+          progress={progressLabel(progress)}
+          lastRead={lastRead}
+          onClose={() => setIsInfoOpen(false)}
+        />
+      ) : null}
     </li>
   );
 }
@@ -290,6 +305,32 @@ function ShelfTabs({ archivedCount }: { readonly archivedCount: number }) {
   );
 }
 
+const SORT_LABELS: Record<LibrarySort, string> = {
+  published: t("library.sortPublished"),
+  lastRead: t("library.sortLastRead"),
+};
+
+function SortSelect() {
+  const store = useSettingsStore();
+  const { librarySort } = useSettings();
+  return (
+    <label className="flex items-center gap-2 text-sm text-base-content/60">
+      {t("library.sort")}
+      <select
+        className="select select-ghost select-sm w-auto font-semibold text-base-content"
+        value={librarySort}
+        onChange={(event) => store.update(withLibrarySort(event.target.value as LibrarySort))}
+      >
+        {Object.entries(SORT_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function LibraryPage({
   shelf = "reading",
   confirm = (message) => window.confirm(message),
@@ -298,13 +339,15 @@ export function LibraryPage({
   readonly confirm?: (message: string) => boolean;
 }) {
   const { stories } = useStoryCatalog();
-  const { progress, archived } = useSettings();
+  const { progress, archived, lastRead, librarySort } = useSettings();
   const downloads = useDownloads();
   const archivedIds = new Set(archived);
   const isArchivedShelf = shelf === "archived";
-  const shown = isArchivedShelf
-    ? archived.flatMap((id) => stories.filter((story) => story.id === id))
-    : stories.filter((story) => !archivedIds.has(story.id));
+  const shown = sortStories(
+    stories.filter((story) => archivedIds.has(story.id) === isArchivedShelf),
+    librarySort,
+    lastRead,
+  );
   const archivedCount = stories.filter((story) => archivedIds.has(story.id)).length;
   const emptyMessage = isArchivedShelf
     ? t("library.archivedEmpty")
@@ -326,8 +369,9 @@ export function LibraryPage({
         <h1 id="library-title" className="sr-only">
           {isArchivedShelf ? t("library.shelfArchived") : t("nav.library")}
         </h1>
-        <div className="-ms-3">
+        <div className="-ms-3 flex flex-wrap items-center justify-between gap-2">
           <ShelfTabs archivedCount={archivedCount} />
+          <SortSelect />
         </div>
         {shown.length === 0 ? (
           <p className="mt-4 max-w-prose text-base-content/80">{emptyMessage}</p>
@@ -338,6 +382,7 @@ export function LibraryPage({
                 key={story.id}
                 story={story}
                 progress={progress[story.id]}
+                lastRead={lastRead[story.id]}
                 download={downloads?.snapshot[story.id]}
                 isArchived={archivedIds.has(story.id)}
                 confirm={confirm}

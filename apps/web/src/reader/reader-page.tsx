@@ -6,6 +6,7 @@ import { t } from "../i18n/messages";
 import { READING_BLOCKS_ATTRIBUTE } from "../session/page-scroll";
 import type { ReadingPosition } from "../settings/settings";
 import {
+  withLastRead,
   withProgress,
   withReadingPercent,
   withReadingPosition,
@@ -75,6 +76,7 @@ function StoryReader({
   useEffect(() => {
     if (progressValue === undefined) return;
     store.update(withProgress(story.id, progressValue, chapterCount));
+    store.update(withLastRead(story.id, Date.now()));
   }, [store, story.id, progressValue, chapterCount]);
 
   const blockCounts = useMemo(

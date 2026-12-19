@@ -6,6 +6,10 @@ export const READING_MODES = ["paged", "scroll"] as const;
 
 export type ReadingMode = (typeof READING_MODES)[number];
 
+export const LIBRARY_SORTS = ["published", "lastRead"] as const;
+
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
 export interface ReadingPosition {
   readonly blockIndex: number;
   readonly offsetPx: number;
@@ -27,6 +31,9 @@ export interface Settings {
   readonly progress: Readonly<Record<string, ReadingProgress>>;
   /** Ids of stories moved off the main shelf, most recently archived first. */
   readonly archived: readonly string[];
+  /** When each story was last opened, in milliseconds since the epoch. */
+  readonly lastRead: Readonly<Record<string, number>>;
+  readonly librarySort: LibrarySort;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,6 +42,8 @@ export const DEFAULT_SETTINGS: Settings = {
   readingMode: "paged",
   progress: {},
   archived: [],
+  lastRead: {},
+  librarySort: "published",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -47,6 +56,10 @@ function isThemePreference(value: unknown): value is ThemePreference {
 
 function isReadingMode(value: unknown): value is ReadingMode {
   return typeof value === "string" && (READING_MODES as readonly string[]).includes(value);
+}
+
+function isLibrarySort(value: unknown): value is LibrarySort {
+  return typeof value === "string" && (LIBRARY_SORTS as readonly string[]).includes(value);
 }
 
 function isCount(value: unknown): value is number {
@@ -69,6 +82,16 @@ function readPercent(value: unknown): number | undefined {
 function readArchived(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
+}
+
+function readLastRead(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0,
+    ),
+  );
 }
 
 function readProgress(value: unknown): Record<string, ReadingProgress> {
@@ -104,5 +127,9 @@ export function readSettings(value: unknown): Settings {
       : DEFAULT_SETTINGS.readingMode,
     progress: readProgress(value["progress"]),
     archived: readArchived(value["archived"]),
+    lastRead: readLastRead(value["lastRead"]),
+    librarySort: isLibrarySort(value["librarySort"])
+      ? value["librarySort"]
+      : DEFAULT_SETTINGS.librarySort,
   };
 }
