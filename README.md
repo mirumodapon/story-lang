@@ -99,4 +99,4 @@ docs/                  規格、設計與開發規範
 
 ## 授權
 
-[MIT](LICENSE) © 2026 Héloïse, Mirumo
+[MIT](LICENSE) © 2026 Heloise Wu, Mirumo
