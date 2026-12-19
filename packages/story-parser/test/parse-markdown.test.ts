@@ -3,6 +3,14 @@ import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "../src/parse-markdown";
 
 describe("parseMarkdown", () => {
+  it("keeps the language of a fenced code block", () => {
+    const document = parseMarkdown(["## 程式", "", "```js", "let a = 1;", "```"].join("\n"));
+
+    expect(document.chapters[0]?.blocks).toEqual([
+      { type: "code", value: "let a = 1;", language: "js" },
+    ]);
+  });
+
   it("parses chapters, inline formatting and relative images", () => {
     const text = [
       "# 小狐狸",
