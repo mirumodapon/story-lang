@@ -97,6 +97,10 @@ stories/               故事資料夾（不受 git 追蹤）
 docs/                  規格、設計與開發規範
 ```
 
+## 更新紀錄
+
+見 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 授權
 
 [MIT](LICENSE) © 2026 Heloise Wu, Mirumo
