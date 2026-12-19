@@ -31,7 +31,8 @@ export type Block =
       readonly items: readonly (readonly Block[])[];
     }
   | { readonly type: "image"; readonly src: string; readonly alt: string }
-  | { readonly type: "code"; readonly value: string }
+  /** `language` comes from a `language-*` class, e.g. a Markdown fence info string. */
+  | { readonly type: "code"; readonly value: string; readonly language?: string }
   | { readonly type: "rule" }
   /** Where the author wants a new page in page-turning mode; invisible when scrolling. */
   | { readonly type: "pageBreak" };

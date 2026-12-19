@@ -1,5 +1,6 @@
 import type { Block } from "@ai-story/story-schema";
 
+import { CodeBlock } from "./code-block";
 import { InlineContent } from "./inline-content";
 
 const HEADING_CLASSES = {
@@ -73,11 +74,7 @@ export function BlockContent({
           </figure>
         );
       case "code":
-        return (
-          <pre key={key} className="overflow-x-auto rounded-box bg-base-200 p-4 font-mono text-sm">
-            {block.value}
-          </pre>
-        );
+        return <CodeBlock key={key} value={block.value} language={block.language} />;
       case "rule":
         return <hr key={key} className="mx-auto my-10 w-16 border-base-content/20" />;
       case "pageBreak":

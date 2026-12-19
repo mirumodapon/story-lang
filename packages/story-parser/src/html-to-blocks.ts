@@ -56,6 +56,7 @@ const CODE_TAGS = new Set(["code", "kbd", "samp"]);
 const HEADING_LEVELS = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 } as const;
 const HTML_WHITESPACE = /[ \t\n\r\f]+/g;
 const SAFE_LINK_PATTERN = /^(?:https?:|mailto:)/i;
+const LANGUAGE_CLASS = /(?:^|\s)(?:language|lang)-([\w+#.-]+)/;
 
 const UNSPACED_CHARACTER =
   "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Bopomofo}\\u3000-\\u303f\\uff00-\\uffef";
@@ -177,7 +178,15 @@ class BlockConverter {
       }
       case "pre": {
         const value = element.textContent ?? "";
-        return value.trim() === "" ? [] : [{ type: "code", value: value.replace(/\n$/, "") }];
+        if (value.trim() === "") return [];
+        const language = codeLanguage(element);
+        return [
+          {
+            type: "code",
+            value: value.replace(/\n$/, ""),
+            ...(language === undefined ? {} : { language }),
+          },
+        ];
       }
       case "hr":
         return [{ type: "rule" }];
@@ -242,4 +251,13 @@ class BlockConverter {
 
 export function htmlToBlocks(root: Node, options: HtmlToBlocksOptions): Block[] {
   return new BlockConverter(options).convertBlocks(root);
+}
+
+function codeLanguage(pre: Element): string | undefined {
+  const code = Array.from(pre.children).find((child) => tagOf(child) === "code");
+  for (const element of [pre, code]) {
+    const match = LANGUAGE_CLASS.exec(element?.getAttribute("class") ?? "");
+    if (match?.[1] !== undefined) return match[1].toLowerCase();
+  }
+  return undefined;
 }

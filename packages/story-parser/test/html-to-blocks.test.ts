@@ -74,6 +74,17 @@ describe("htmlToBlocks", () => {
     ]);
   });
 
+  it("keeps the language of a code block from its class", () => {
+    expect(
+      convert(
+        '<pre><code class="language-TypeScript">let a = 1;\n</code></pre><pre class="lang-py">x</pre>',
+      ),
+    ).toEqual([
+      { type: "code", value: "let a = 1;", language: "typescript" },
+      { type: "code", value: "x", language: "py" },
+    ]);
+  });
+
   it("converts headings, quotes, lists, rules and preformatted text", () => {
     const blocks = convert(
       "<h2>第一章</h2><blockquote><p>引言</p></blockquote><ol><li>一</li><li><p>二</p></li></ol><hr><pre>code\n</pre>",

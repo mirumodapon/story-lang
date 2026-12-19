@@ -115,6 +115,16 @@
   --pos-adverb: #a37acc;
   --pos-phrase: #4cbf99;
   --pos-other: #e59645;
+  --syntax-comment: #787b8099;
+  --syntax-keyword: #fa8d3e;
+  --syntax-string: #86b300;
+  --syntax-function: #f2ae49;
+  --syntax-type: #399ee6;
+  --syntax-constant: #a37acc;
+  --syntax-tag: #55b4d4;
+  --syntax-regexp: #4cbf99;
+  --syntax-operator: #ed9366;
+  --syntax-markup: #f07171;
 }
 
 [data-theme="ayu-mirage"] {
@@ -127,6 +137,16 @@
   --pos-adverb: #dfbfff;
   --pos-phrase: #95e6cb;
   --pos-other: #d9be98;
+  --syntax-comment: #b8cfe680;
+  --syntax-keyword: #ffad66;
+  --syntax-string: #d5ff80;
+  --syntax-function: #ffd173;
+  --syntax-type: #73d0ff;
+  --syntax-constant: #dfbfff;
+  --syntax-tag: #5ccfe6;
+  --syntax-regexp: #95e6cb;
+  --syntax-operator: #f29e74;
+  --syntax-markup: #f28779;
 }
 
 [data-theme="ayu-dark"] {
@@ -139,6 +159,16 @@
   --pos-adverb: #d2a6ff;
   --pos-phrase: #95e6cb;
   --pos-other: #e6c08a;
+  --syntax-comment: #acb6bf8c;
+  --syntax-keyword: #ff8f40;
+  --syntax-string: #aad94c;
+  --syntax-function: #ffb454;
+  --syntax-type: #59c2ff;
+  --syntax-constant: #d2a6ff;
+  --syntax-tag: #39bae6;
+  --syntax-regexp: #95e6cb;
+  --syntax-operator: #f29668;
+  --syntax-markup: #f07178;
 }
 
 @theme {
@@ -499,4 +529,66 @@
     opacity: 0;
     transform: translateY(-4px);
   }
+}
+
+/* Code highlighting: highlight.js classes mapped to the ayu syntax colours. */
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag {
+  color: var(--syntax-keyword);
+}
+.hljs-string,
+.hljs-addition,
+.hljs-template-tag,
+.hljs-char.escape_ {
+  color: var(--syntax-string);
+}
+.hljs-title.function_,
+.hljs-section,
+.hljs-selector-id {
+  color: var(--syntax-function);
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-type,
+.hljs-built_in {
+  color: var(--syntax-type);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-variable.constant_ {
+  color: var(--syntax-constant);
+}
+.hljs-name,
+.hljs-tag,
+.hljs-attr,
+.hljs-attribute,
+.hljs-selector-class {
+  color: var(--syntax-tag);
+}
+.hljs-regexp,
+.hljs-link {
+  color: var(--syntax-regexp);
+}
+.hljs-operator,
+.hljs-punctuation {
+  color: var(--syntax-operator);
+}
+.hljs-deletion,
+.hljs-variable.language_,
+.hljs-bullet {
+  color: var(--syntax-markup);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
 }
