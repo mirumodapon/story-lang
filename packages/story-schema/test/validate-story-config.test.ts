@@ -87,6 +87,22 @@ describe("validateStoryConfig", () => {
     });
   });
 
+  it("reads a publication date given as a year, month or day", () => {
+    for (const published of ["2026", "2026-12", "2026-12-01"]) {
+      const result = validateStoryConfig(validConfig({ published }));
+      expect(result.ok && result.config.published).toBe(published);
+    }
+  });
+
+  it("warns about and drops a publication date that is not a real date", () => {
+    for (const published of ["2026-13", "2026-02-30", "12/01/2026", "soon"]) {
+      const result = validateStoryConfig(validConfig({ published }));
+      if (!result.ok) throw new Error("expected a valid config");
+      expect(result.config.published).toBeUndefined();
+      expect(result.warnings).toEqual([{ path: "published", code: "invalid-value" }]);
+    }
+  });
+
   it("rejects input that is not an object", () => {
     const result = validateStoryConfig([]);
 

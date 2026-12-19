@@ -63,6 +63,30 @@ function readOptionalString(
   return value.trim() === "" ? undefined : value;
 }
 
+const PUBLISHED_PATTERN = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
+
+function isCalendarDate(value: string): boolean {
+  const match = PUBLISHED_PATTERN.exec(value);
+  if (match === null) return false;
+  const [, year = "", month = "01", day = "01"] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return (
+    date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day)
+  );
+}
+
+/** A malformed date only warns: the story still opens, it just sorts as undated. */
+function readPublished(fields: Fields, issues: IssueCollector): string | undefined {
+  const value = readOptionalString(fields, "published", "", issues);
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  if (isCalendarDate(trimmed)) return trimmed;
+  issues.warn("published", "invalid-value");
+  return undefined;
+}
+
 function readOptionalBoolean(
   fields: Fields,
   key: string,
@@ -242,6 +266,7 @@ export function validateStoryConfig(input: unknown): StoryConfigValidation {
   const title = readRequiredString(input, "title", "", issues);
   const author = readOptionalString(input, "author", "", issues);
   const description = readOptionalString(input, "description", "", issues);
+  const published = readPublished(input, issues);
   const sourceLanguage = readLanguage(input, "sourceLanguage", issues);
   const targetLanguage = readLanguage(input, "targetLanguage", issues);
   const source = readRequiredString(input, "source", "", issues);
@@ -271,6 +296,7 @@ export function validateStoryConfig(input: unknown): StoryConfigValidation {
       notes,
       ...(author === undefined ? {} : { author }),
       ...(description === undefined ? {} : { description }),
+      ...(published === undefined ? {} : { published }),
     },
   };
 }

@@ -15,6 +15,8 @@ describe("readSettings", () => {
       readingMode: "scroll",
       vocabularyOverrides: { fox: { moon: false } },
       archived: ["owl", 3, "", "owl", "fox"],
+      lastRead: { fox: 1_700_000_000_000, owl: "yesterday", bad: -5 },
+      librarySort: "lastRead",
       progress: {
         fox: {
           chapterIndex: 2,
@@ -40,6 +42,8 @@ describe("readSettings", () => {
       colorByPartOfSpeech: false,
       readingMode: "scroll",
       archived: ["owl", "fox"],
+      lastRead: { fox: 1_700_000_000_000 },
+      librarySort: "lastRead",
       progress: {
         fox: {
           chapterIndex: 2,
@@ -50,6 +54,11 @@ describe("readSettings", () => {
         owl: { chapterIndex: 0, chapterCount: 3 },
       },
     });
+  });
+
+  it("sorts the library by publication date unless told otherwise", () => {
+    expect(readSettings({}).librarySort).toBe("published");
+    expect(readSettings({ librarySort: "title" }).librarySort).toBe("published");
   });
 
   it("falls back to the system theme for unknown theme names", () => {

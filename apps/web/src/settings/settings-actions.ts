@@ -1,4 +1,10 @@
-import type { ReadingMode, ReadingPosition, Settings, ThemePreference } from "./settings";
+import type {
+  LibrarySort,
+  ReadingMode,
+  ReadingPosition,
+  Settings,
+  ThemePreference,
+} from "./settings";
 
 export function withTheme(theme: ThemePreference) {
   return (settings: Settings): Settings => ({ ...settings, theme });
@@ -57,6 +63,17 @@ export function withReadingPercent(storyId: string, percent: number) {
   };
 }
 
+export function withLibrarySort(librarySort: LibrarySort) {
+  return (settings: Settings): Settings => ({ ...settings, librarySort });
+}
+
+export function withLastRead(storyId: string, at: number) {
+  return (settings: Settings): Settings =>
+    settings.lastRead[storyId] === at
+      ? settings
+      : { ...settings, lastRead: { ...settings.lastRead, [storyId]: at } };
+}
+
 export function withArchived(storyId: string, isArchived: boolean) {
   return (settings: Settings): Settings => {
     if (settings.archived.includes(storyId) === isArchived) return settings;
@@ -68,20 +85,30 @@ export function withArchived(storyId: string, isArchived: boolean) {
 export function withoutStory(storyId: string) {
   return (settings: Settings): Settings => {
     const { [storyId]: _progress, ...progress } = settings.progress;
-    return { ...settings, progress, archived: settings.archived.filter((id) => id !== storyId) };
+    const { [storyId]: _lastRead, ...lastRead } = settings.lastRead;
+    return {
+      ...settings,
+      progress,
+      lastRead,
+      archived: settings.archived.filter((id) => id !== storyId),
+    };
   };
 }
 
-/** Drops progress and archive entries of stories that are no longer in the catalog. */
+/** Drops progress, archive and last-read entries of stories that are no longer in the catalog. */
 export function withOnlyStories(storyIds: ReadonlySet<string>) {
   return (settings: Settings): Settings => {
     const progress = Object.fromEntries(
       Object.entries(settings.progress).filter(([storyId]) => storyIds.has(storyId)),
     );
     const archived = settings.archived.filter((storyId) => storyIds.has(storyId));
+    const lastRead = Object.fromEntries(
+      Object.entries(settings.lastRead).filter(([storyId]) => storyIds.has(storyId)),
+    );
     const isUnchanged =
       Object.keys(progress).length === Object.keys(settings.progress).length &&
-      archived.length === settings.archived.length;
-    return isUnchanged ? settings : { ...settings, progress, archived };
+      archived.length === settings.archived.length &&
+      Object.keys(lastRead).length === Object.keys(settings.lastRead).length;
+    return isUnchanged ? settings : { ...settings, progress, archived, lastRead };
   };
 }

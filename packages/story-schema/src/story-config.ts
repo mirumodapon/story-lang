@@ -31,6 +31,8 @@ export interface StoryConfig {
   readonly title: string;
   readonly author?: string;
   readonly description?: string;
+  /** Publication date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. */
+  readonly published?: string;
   readonly sourceLanguage: string;
   readonly targetLanguage: string;
   readonly source: string;
