@@ -1,4 +1,5 @@
 import { t } from "../i18n/messages";
+import { AboutSettings } from "./about-settings";
 import { AppearanceSettings } from "./appearance-settings";
 import { BackupSettings } from "./backup-settings";
 import { browserAppUpdates, type AppUpdates } from "../pwa/app-updates";
@@ -23,6 +24,7 @@ export function SettingsPage({
       <ImportedStoriesSettings confirm={confirm} now={now} />
       <BackupSettings confirm={confirm} now={now} />
       <UpdateSettings updates={updates} buildTime={import.meta.env.APP_BUILD_TIME} />
+      <AboutSettings />
     </main>
   );
 }

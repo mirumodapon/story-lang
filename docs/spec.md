@@ -159,6 +159,7 @@ stories/
 - 依詞性上色：開／關
 - 閱讀方式：翻頁或捲動
 - 抽換哪些詞只由 `story.json` 的 `enabled` 決定，網頁上不提供開關
+- 「關於」區塊連到 GitHub 上的原始碼（https://github.com/mirumodapon/story-lang/），在新分頁開啟
 
 ### 4.6 匯出與匯入
 

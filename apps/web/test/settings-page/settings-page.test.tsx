@@ -200,6 +200,14 @@ describe("settings page", () => {
     expect(updates.applied).toBe(1);
   });
 
+  it("links to the source code on GitHub", async () => {
+    await renderSettings();
+
+    const link = screen.getByRole("link", { name: "在 GitHub 上查看" });
+    expect(link.getAttribute("href")).toBe("https://github.com/mirumodapon/story-lang/");
+    expect(link.getAttribute("target")).toBe("_blank");
+  });
+
   it("says when the check cannot reach the server", async () => {
     const { user } = await renderSettings({ updates: new FakeUpdates(["offline"]) });
 
