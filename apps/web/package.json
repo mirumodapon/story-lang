@@ -15,6 +15,7 @@
     "@ai-story/story-schema": "workspace:*",
     "@fontsource-variable/literata": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "highlight.js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:",
