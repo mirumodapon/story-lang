@@ -1,4 +1,6 @@
 interface ImportMetaEnv {
+  /** The app version from apps/web/package.json, set by vite.config.ts. */
+  readonly APP_VERSION?: string;
   /** When this copy of the app was built, set by vite.config.ts. */
   readonly APP_BUILD_TIME?: string;
 }
