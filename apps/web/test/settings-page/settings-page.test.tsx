@@ -68,6 +68,8 @@ async function renderSettings({
             }}
             now={() => new Date("2026-12-18T00:00:00Z")}
             updates={updates}
+            version="1.0.0"
+            buildTime="2026.12.19 10:30"
           />
         </MemoryRouter>
       </StoryLibraryProvider>
@@ -198,6 +200,16 @@ describe("settings page", () => {
     await user.click(section.getByRole("button", { name: "檢查更新" }));
     await user.click(await section.findByRole("button", { name: "更新並重新載入" }));
     expect(updates.applied).toBe(1);
+  });
+
+  it("shows the version and when it was built", async () => {
+    await renderSettings();
+
+    const about = screen.getByRole("region", { name: "關於" });
+    expect(within(about).getByText("版本").nextElementSibling?.textContent).toBe("1.0.0");
+    expect(within(about).getByText("建置時間").nextElementSibling?.textContent).toBe(
+      "2026.12.19 10:30",
+    );
   });
 
   it("links to the source code on GitHub", async () => {

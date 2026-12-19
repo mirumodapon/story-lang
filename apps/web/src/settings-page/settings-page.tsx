@@ -10,12 +10,16 @@ export interface SettingsPageProps {
   readonly confirm?: (message: string) => boolean;
   readonly now?: () => Date;
   readonly updates?: AppUpdates;
+  readonly version?: string | undefined;
+  readonly buildTime?: string | undefined;
 }
 
 export function SettingsPage({
   confirm = (message) => window.confirm(message),
   now = () => new Date(),
   updates = browserAppUpdates(),
+  version = import.meta.env.APP_VERSION,
+  buildTime = import.meta.env.APP_BUILD_TIME,
 }: SettingsPageProps) {
   return (
     <main className="mx-auto max-w-3xl px-6 pb-24">
@@ -23,8 +27,8 @@ export function SettingsPage({
       <AppearanceSettings />
       <ImportedStoriesSettings confirm={confirm} now={now} />
       <BackupSettings confirm={confirm} now={now} />
-      <UpdateSettings updates={updates} buildTime={import.meta.env.APP_BUILD_TIME} />
-      <AboutSettings />
+      <UpdateSettings updates={updates} />
+      <AboutSettings version={version} buildTime={buildTime} />
     </main>
   );
 }

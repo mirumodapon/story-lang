@@ -11,13 +11,7 @@ const RESULT_STATUS: Record<UpdateCheckResult, Status> = {
   unsupported: { tone: "error", text: t("settings.updateUnsupported") },
 };
 
-export function UpdateSettings({
-  updates,
-  buildTime,
-}: {
-  readonly updates: AppUpdates;
-  readonly buildTime: string | undefined;
-}) {
+export function UpdateSettings({ updates }: { readonly updates: AppUpdates }) {
   const [result, setResult] = useState<UpdateCheckResult>();
   const [isChecking, setIsChecking] = useState(false);
 
@@ -34,13 +28,7 @@ export function UpdateSettings({
   };
 
   return (
-    <SettingsSection
-      id="settings-updates"
-      title={t("settings.updates")}
-      {...(buildTime === undefined
-        ? {}
-        : { description: t("settings.version", { version: buildTime }) })}
-    >
+    <SettingsSection id="settings-updates" title={t("settings.updates")}>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn" disabled={isChecking} onClick={() => void check()}>
           {isChecking ? (
